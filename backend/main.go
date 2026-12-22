@@ -27,6 +27,7 @@ func main() {
 
 	r := gin.Default()
 	r.Use(middleware.CORS(cfg.CORSOrigin))
+	r.Use(middleware.RateLimit(100, 1000))
 
 	// Health
 	r.GET("/api/health", func(c *gin.Context) {
@@ -41,8 +42,9 @@ func main() {
 	userHandler := handlers.NewUserHandler()
 
 	// Auth routes
-	r.POST("/api/auth/register", authHandler.Register)
-	r.POST("/api/auth/login", authHandler.Login)
+	authLimit := middleware.AuthRateLimit(5)
+	r.POST("/api/auth/register", authLimit, authHandler.Register)
+	r.POST("/api/auth/login", authLimit, authHandler.Login)
 	r.POST("/api/auth/refresh", authHandler.Refresh)
 	r.POST("/api/auth/logout", authHandler.Logout)
 
