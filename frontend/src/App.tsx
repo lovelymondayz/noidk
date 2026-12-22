@@ -12,6 +12,7 @@ import { DontMakeMeChoose } from './pages/DontMakeMeChoose'
 import { PostCreation } from './pages/PostCreation'
 import { Search } from './pages/Search'
 import { Onboarding } from './pages/Onboarding'
+import NotFound from './pages/NotFound'
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           <Route path="/post" element={<PostCreation />} />
           <Route path="/search" element={<Search />} />
           <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <BottomNav />
       </div>
