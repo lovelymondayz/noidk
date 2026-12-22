@@ -4,32 +4,10 @@ import { useNavigate } from 'react-router-dom'
 import { MoodFilter, BudgetFilter, DistanceFilter } from '../components/ui/Filters'
 import { useFilterStore } from '../store/filterStore'
 import { getApi } from '../services/api'
+import { MOODS, BUDGETS, DISTANCES } from '../lib/options'
+import { PriceTier } from '../components/ui/PriceTier'
+import { Globe, Loader, MapPin, Search, Utensils } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
-
-const MOODS = [
-  { emoji: '🍜', label: 'Comfort', value: 'comfort' },
-  { emoji: '🍔', label: 'Fast', value: 'fast' },
-  { emoji: '🍣', label: 'Fancy', value: 'fancy' },
-  { emoji: '🌶️', label: 'Spicy', value: 'spicy' },
-  { emoji: '☕', label: 'Chill', value: 'chill' },
-  { emoji: '🍰', label: 'Dessert', value: 'dessert' },
-  { emoji: '🥗', label: 'Healthy', value: 'healthy' },
-  { emoji: '🎲', label: 'Surprise', value: 'surprise' },
-]
-
-const BUDGETS = [
-  { emoji: '💸', label: 'Under Rp50K', value: 1 },
-  { emoji: '💸💸', label: 'Rp50K–100K', value: 2 },
-  { emoji: '💸💸💸', label: 'Rp100K–250K', value: 3 },
-  { emoji: '💸💸💸💸', label: 'Anything', value: 4 },
-]
-
-const DISTANCES = [
-  { emoji: '🚶', label: 'Walking', value: 1 },
-  { emoji: '🛵', label: 'Under 5 km', value: 5 },
-  { emoji: '🚗', label: 'Under 10 km', value: 10 },
-  { emoji: '🌎', label: 'Anywhere', value: 50 },
-]
 
 interface Restaurant {
   id: string
@@ -108,13 +86,13 @@ export function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 pb-24">
+    <div className="min-h-screen bg-bg pb-24">
       {/* Hero Section */}
       <div className="px-6 pt-12 pb-8 text-center">
         <motion.h1
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-4xl font-black text-gray-900 mb-2"
+          className="text-4xl font-semibold text-text mb-2"
         >
           Where are we eating?
         </motion.h1>
@@ -122,7 +100,7 @@ export function Home() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="text-lg text-gray-500 mb-8"
+          className="text-lg text-text-muted mb-8"
         >
           Don't think. We'll pick.
         </motion.p>
@@ -132,9 +110,9 @@ export function Home() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium mb-4"
+            className="inline-flex items-center gap-2 bg-primary-subtle text-primary-active px-4 py-2 rounded-full text-sm font-medium mb-4"
           >
-            <span className="animate-spin">📡</span>
+            <Loader size={16} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
             <span>Finding your location...</span>
           </motion.div>
         )}
@@ -142,9 +120,9 @@ export function Home() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium mb-4"
+            className="inline-flex items-center gap-2 bg-success-subtle text-text px-4 py-2 rounded-full text-sm font-medium mb-4"
           >
-            <span>📍</span>
+            <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
             <span>Showing restaurants near you</span>
           </motion.div>
         )}
@@ -152,9 +130,9 @@ export function Home() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2 bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm font-medium mb-4"
+            className="inline-flex items-center gap-2 bg-surface-alt text-text-muted px-4 py-2 rounded-full text-sm font-medium mb-4"
           >
-            <span>🌎</span>
+            <Globe size={16} strokeWidth={1.5} aria-hidden="true" />
             <span>Showing all restaurants (location unavailable)</span>
           </motion.div>
         )}
@@ -164,12 +142,12 @@ export function Home() {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
-          className="bg-white rounded-2xl p-6 shadow-sm mb-8"
+          className="bg-surface rounded-xl p-6 shadow-sm mb-8"
         >
-          <p className="text-sm text-gray-400 mb-1">
-            {new Date().getHours() < 12 ? 'Good morning ☀️' : new Date().getHours() < 18 ? 'Good afternoon 🌤️' : 'Good evening 🌙'}
+          <p className="text-sm text-text-subtle mb-1">
+            {new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}
           </p>
-          <p className="text-xl font-bold text-gray-800">
+          <p className="text-xl font-semibold text-text">
             What are we eating tonight?
           </p>
         </motion.div>
@@ -182,7 +160,7 @@ export function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <h3 className="text-sm font-semibold text-gray-500 mb-3">Mood</h3>
+          <h3 className="text-sm font-semibold text-text-muted mb-3">Mood</h3>
           <MoodFilter moods={MOODS} selected={mood} onSelect={setMood} />
         </motion.div>
 
@@ -191,7 +169,7 @@ export function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <h3 className="text-sm font-semibold text-gray-500 mb-3">Budget</h3>
+          <h3 className="text-sm font-semibold text-text-muted mb-3">Budget</h3>
           <BudgetFilter budgets={BUDGETS} selected={budget} onSelect={setBudget} />
         </motion.div>
 
@@ -200,14 +178,14 @@ export function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.6 }}
         >
-          <h3 className="text-sm font-semibold text-gray-500 mb-3">Distance</h3>
+          <h3 className="text-sm font-semibold text-text-muted mb-3">Distance</h3>
           <DistanceFilter distances={DISTANCES} selected={distanceKm} onSelect={setDistance} />
         </motion.div>
       </div>
 
       {/* Trending Restaurants */}
       <div className="px-6 mt-8">
-        <h3 className="text-sm font-semibold text-gray-500 mb-3">🔥 Near You</h3>
+        <h3 className="text-sm font-semibold text-text-muted mb-3">Near you</h3>
         {loading ? (
           <div className="flex items-center justify-center py-8">
             <motion.div
@@ -215,12 +193,12 @@ export function Home() {
               transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
               className="text-4xl"
             >
-              🍽️
+              <Utensils size={32} strokeWidth={1.5} aria-hidden="true" />
             </motion.div>
           </div>
         ) : restaurants.length === 0 ? (
           <EmptyState
-            emoji="🔍"
+            icon={Search}
             title="No restaurants found"
             description="Try adjusting your filters or expanding your distance range."
           />
@@ -232,21 +210,21 @@ export function Home() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.05 * i }}
-                className="bg-white rounded-xl p-4 shadow-sm flex items-center gap-4"
+                className="bg-surface rounded-xl p-4 shadow-sm flex items-center gap-4"
               >
-                <div className="w-14 h-14 rounded-lg bg-orange-100 flex items-center justify-center text-2xl">
-                  🍽️
+                <div className="w-14 h-14 rounded-lg bg-primary-subtle flex items-center justify-center text-2xl">
+                  <Utensils size={32} strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-bold text-gray-900">{r.name}</h4>
-                  <p className="text-sm text-gray-500">{r.cuisine} • {'💸'.repeat(r.priceRange)}</p>
+                  <h4 className="font-semibold text-text">{r.name}</h4>
+                  <p className="text-sm text-text-muted">{r.cuisine} • <PriceTier level={r.priceRange} /></p>
                   {r.distanceKm !== undefined && (
-                    <p className="text-xs text-orange-500 font-medium">📍 {r.distanceKm} km away</p>
+                    <p className="text-xs text-primary-active font-medium">{r.distanceKm} km away</p>
                   )}
                 </div>
-                <div className="flex items-center gap-1 bg-orange-100 px-2 py-1 rounded-full">
-                  <span className="text-orange-500 text-sm">⭐</span>
-                  <span className="font-bold text-orange-700 text-sm">{r.rating}</span>
+                <div className="flex items-center gap-1 bg-primary-subtle px-2 py-1 rounded-full">
+                  <span className="text-primary-active text-sm">⭐</span>
+                  <span className="font-semibold text-primary-active text-sm">{r.rating}</span>
                 </div>
               </motion.div>
             ))}
@@ -257,12 +235,12 @@ export function Home() {
       {/* CTA */}
       <div className="px-6 mt-10">
         <motion.button
-          whileHover={{ scale: 1.02 }}
+         
           whileTap={{ scale: 0.98 }}
           onClick={handleSpin}
-          className="w-full bg-orange-500 text-white font-black text-xl py-5 rounded-2xl shadow-xl shadow-orange-500/30 active:shadow-md transition-shadow"
+          className="w-full bg-primary text-text font-semibold text-lg py-4 rounded-full shadow-md transition-shadow duration-fast"
         >
-          🎲 SPIN FOR ME
+          Spin for me
         </motion.button>
       </div>
     </div>

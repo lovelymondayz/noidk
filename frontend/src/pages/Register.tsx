@@ -30,15 +30,15 @@ export function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 px-6 py-12">
+    <div className="min-h-screen bg-bg px-6 py-12">
       <div className="max-w-md mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <h1 className="text-4xl font-black text-orange-500 mb-2">🎲 NoIDK</h1>
-          <p className="text-gray-600">Never argue about where to eat again.</p>
+          <h1 className="text-4xl font-semibold text-primary-active mb-2">NoIDK</h1>
+          <p className="text-text-muted">Never argue about where to eat again.</p>
         </motion.div>
 
         <motion.form
@@ -46,48 +46,48 @@ export function Register() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl p-6 shadow-sm"
+          className="bg-surface rounded-xl p-6 shadow-sm"
         >
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">Create account</h2>
+          <h2 className="text-2xl font-semibold text-text mb-6">Create account</h2>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 text-center">
-              <p className="text-red-600 text-sm">{error}</p>
+            <div className="bg-danger-subtle border border-danger rounded-xl p-3 mb-4 text-center">
+              <p className="text-danger text-sm">{error}</p>
             </div>
           )}
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+              <label className="block text-sm font-medium text-text mb-1">Username</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition"
+                className="w-full px-4 py-3 rounded-xl border border-border focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition"
                 placeholder="@username"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <label className="block text-sm font-medium text-text mb-1">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition"
+                className="w-full px-4 py-3 rounded-xl border border-border focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition"
                 placeholder="you@example.com"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <label className="block text-sm font-medium text-text mb-1">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition"
+                className="w-full px-4 py-3 rounded-xl border border-border focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition"
                 placeholder="••••••••"
                 required
                 minLength={6}
@@ -99,9 +99,9 @@ export function Register() {
             {loading ? 'Creating account...' : 'Register'}
           </button>
 
-          <p className="text-center text-gray-500 mt-4">
+          <p className="text-center text-text-muted mt-4">
             Already have an account?{' '}
-            <Link to="/login" className="text-orange-500 font-medium hover:underline">
+            <Link to="/login" className="text-primary-active font-medium hover:underline">
               Login
             </Link>
           </p>

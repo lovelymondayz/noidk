@@ -1,85 +1,63 @@
-import { motion } from 'framer-motion'
+import type { FilterOption } from '../../lib/options'
+
+interface ChipGroupProps<T extends string | number> {
+  options: FilterOption<T>[]
+  selected: T | null
+  onSelect: (value: T | null) => void
+}
+
+function ChipGroup<T extends string | number>({ options, selected, onSelect }: ChipGroupProps<T>) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map(({ icon: Icon, label, value }) => {
+        const active = selected === value
+        return (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onSelect(active ? null : value)}
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-fast ${
+              active
+                ? 'border-primary bg-primary text-text'
+                : 'border-border bg-surface text-text-muted hover:border-border-strong hover:text-text'
+            }`}
+          >
+            <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+            {label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 interface MoodFilterProps {
-  moods: { emoji: string; label: string; value: string }[]
+  moods: FilterOption<string>[]
   selected: string | null
   onSelect: (mood: string | null) => void
 }
 
 export function MoodFilter({ moods, selected, onSelect }: MoodFilterProps) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {moods.map((mood) => (
-        <motion.button
-          key={mood.value}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => onSelect(selected === mood.value ? null : mood.value)}
-          className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-            selected === mood.value
-              ? 'bg-orange-500 text-white shadow-md'
-              : 'bg-white text-gray-600 border border-orange-200 hover:border-orange-400'
-          }`}
-        >
-          <span>{mood.emoji}</span>
-          <span>{mood.label}</span>
-        </motion.button>
-      ))}
-    </div>
-  )
+  return <ChipGroup options={moods} selected={selected} onSelect={onSelect} />
 }
 
 interface BudgetFilterProps {
-  budgets: { emoji: string; label: string; value: number }[]
+  budgets: FilterOption<number>[]
   selected: number | null
   onSelect: (budget: number | null) => void
 }
 
 export function BudgetFilter({ budgets, selected, onSelect }: BudgetFilterProps) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {budgets.map((budget) => (
-        <motion.button
-          key={budget.value}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => onSelect(selected === budget.value ? null : budget.value)}
-          className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-            selected === budget.value
-              ? 'bg-orange-500 text-white shadow-md'
-              : 'bg-white text-gray-600 border border-orange-200 hover:border-orange-400'
-          }`}
-        >
-          <span>{budget.emoji}</span>
-          <span>{budget.label}</span>
-        </motion.button>
-      ))}
-    </div>
-  )
+  return <ChipGroup options={budgets} selected={selected} onSelect={onSelect} />
 }
 
 interface DistanceFilterProps {
-  distances: { emoji: string; label: string; value: number }[]
+  distances: FilterOption<number>[]
   selected: number | null
   onSelect: (distance: number | null) => void
 }
 
 export function DistanceFilter({ distances, selected, onSelect }: DistanceFilterProps) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {distances.map((distance) => (
-        <motion.button
-          key={distance.value}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => onSelect(selected === distance.value ? null : distance.value)}
-          className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-            selected === distance.value
-              ? 'bg-orange-500 text-white shadow-md'
-              : 'bg-white text-gray-600 border border-orange-200 hover:border-orange-400'
-          }`}
-        >
-          <span>{distance.emoji}</span>
-          <span>{distance.label}</span>
-        </motion.button>
-      ))}
-    </div>
-  )
+  return <ChipGroup options={distances} selected={selected} onSelect={onSelect} />
 }

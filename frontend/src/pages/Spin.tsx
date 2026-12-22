@@ -3,18 +3,10 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useFilterStore } from '../store/filterStore'
 import { getApi } from '../services/api'
+import { MOODS } from '../lib/options'
+import { PriceTier } from '../components/ui/PriceTier'
+import { Banknote, Dices, MapPin } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
-
-const MOODS = [
-  { emoji: '🍜', label: 'Comfort', value: 'comfort' },
-  { emoji: '🍔', label: 'Fast', value: 'fast' },
-  { emoji: '🍣', label: 'Fancy', value: 'fancy' },
-  { emoji: '🌶️', label: 'Spicy', value: 'spicy' },
-  { emoji: '☕', label: 'Chill', value: 'chill' },
-  { emoji: '🍰', label: 'Dessert', value: 'dessert' },
-  { emoji: '🥗', label: 'Healthy', value: 'healthy' },
-  { emoji: '🎲', label: 'Surprise', value: 'surprise' },
-]
 
 interface SpinResult {
   name: string
@@ -68,19 +60,19 @@ export function Spin() {
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 pb-24 px-6 pt-12">
+    <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
       <motion.h1
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-3xl font-black text-center text-gray-900 mb-2"
+        className="text-3xl font-semibold text-center text-text mb-2"
       >
-        🎲 Roulette
+        Roulette
       </motion.h1>
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
-        className="text-center text-gray-500 mb-8"
+        className="text-center text-text-muted mb-8"
       >
         Let NoIDK decide. No regrets.
       </motion.p>
@@ -90,28 +82,28 @@ export function Spin() {
         <motion.div
           animate={spinning ? { rotate: 360 } : {}}
           transition={spinning ? { duration: 2, ease: 'easeInOut' } : {}}
-          className="w-48 h-48 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shadow-2xl"
+          className="w-48 h-48 rounded-full bg-primary flex items-center justify-center shadow-md"
         >
-          <span className="text-6xl">🎲</span>
+          <Dices size={64} strokeWidth={1.5} className="text-text" aria-hidden="true" />
         </motion.div>
       </div>
 
       {/* Filters Summary */}
-      <div className="bg-white rounded-2xl p-4 mb-6 shadow-sm">
+      <div className="bg-surface rounded-xl p-4 mb-6 shadow-sm">
         <div className="flex flex-wrap gap-2">
           {mood && (
-            <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-medium">
-              {MOODS.find(m => m.value === mood)?.emoji} {MOODS.find(m => m.value === mood)?.label}
+            <span className="px-3 py-1 bg-primary-subtle text-primary-active rounded-full text-sm font-medium">
+              {MOODS.find(m => m.value === mood)?.label}
             </span>
           )}
           {budget && (
-            <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-medium">
-              {'💸'.repeat(budget)} Budget
+            <span className="px-3 py-1 bg-primary-subtle text-primary-active rounded-full text-sm font-medium">
+              Budget <PriceTier level={budget} />
             </span>
           )}
           {distanceKm && (
-            <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-medium">
-              📍 Within {distanceKm} km
+            <span className="px-3 py-1 bg-primary-subtle text-primary-active rounded-full text-sm font-medium">
+              Within {distanceKm} km
             </span>
           )}
         </div>
@@ -119,21 +111,21 @@ export function Spin() {
 
       {/* Error */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 text-center">
-          <p className="text-red-600">{error}</p>
+        <div className="bg-danger-subtle border border-danger rounded-xl p-4 mb-6 text-center">
+          <p className="text-danger">{error}</p>
         </div>
       )}
 
       {/* Spin Button */}
       {!result && (
         <motion.button
-          whileHover={{ scale: 1.02 }}
+         
           whileTap={{ scale: 0.98 }}
           onClick={handleSpin}
           disabled={spinning}
-          className="w-full bg-orange-500 text-white font-black text-xl py-5 rounded-2xl shadow-xl shadow-orange-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-primary text-text font-semibold text-lg py-4 rounded-full shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {spinning ? '✨ Picking...' : '🎲 SPIN'}
+          {spinning ? 'Picking…' : 'Spin'}
         </motion.button>
       )}
 
@@ -142,33 +134,33 @@ export function Spin() {
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white rounded-2xl p-6 shadow-lg"
+          className="bg-surface rounded-xl p-6 shadow-md"
         >
           <div className="flex items-start justify-between mb-4">
             <div>
-              <h2 className="text-2xl font-black text-gray-900">{result.name}</h2>
-              <p className="text-gray-500">{result.cuisine}</p>
+              <h2 className="text-2xl font-semibold text-text">{result.name}</h2>
+              <p className="text-text-muted">{result.cuisine}</p>
             </div>
-            <div className="flex items-center gap-1 bg-orange-100 px-3 py-1 rounded-full">
-              <span className="text-orange-500">⭐</span>
-              <span className="font-bold text-orange-700">{result.rating}</span>
+            <div className="flex items-center gap-1 bg-primary-subtle px-3 py-1 rounded-full">
+              <span className="text-primary-active">⭐</span>
+              <span className="font-semibold text-primary-active">{result.rating}</span>
             </div>
           </div>
 
           <div className="space-y-2 mb-6">
-            <div className="flex items-center gap-2 text-gray-600">
-              <span>📍</span>
+            <div className="flex items-center gap-2 text-text-muted">
+              <MapPin size={20} strokeWidth={1.5} aria-hidden="true" />
               <span>{result.distanceKm.toFixed(1)} km away</span>
             </div>
-            <div className="flex items-center gap-2 text-gray-600">
-              <span>💰</span>
-              <span>{'💸'.repeat(result.priceRange)}</span>
+            <div className="flex items-center gap-2 text-text-muted">
+              <Banknote size={20} strokeWidth={1.5} aria-hidden="true" />
+              <PriceTier level={result.priceRange} />
             </div>
           </div>
 
           {/* Reasons */}
-          <div className="border-t border-orange-100 pt-4">
-            <h3 className="text-sm font-semibold text-gray-500 mb-3">Why we picked this</h3>
+          <div className="border-t border-border pt-4">
+            <h3 className="text-sm font-semibold text-text-muted mb-3">Why we picked this</h3>
             <div className="space-y-2">
               {result.reasons.map((reason, i) => (
                 <motion.div
@@ -176,7 +168,7 @@ export function Spin() {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className="flex items-center gap-2 text-gray-700"
+                  className="flex items-center gap-2 text-text"
                 >
                   <span>{reason}</span>
                 </motion.div>
@@ -190,7 +182,7 @@ export function Spin() {
               onClick={() => navigate(`/restaurants/${result.id}`)}
               className="flex-1 btn-primary"
             >
-              LET'S GO →
+              View restaurant
             </button>
             <button
               onClick={handleSpin}

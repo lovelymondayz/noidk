@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { getApi } from '../services/api'
+import { PriceTier } from '../components/ui/PriceTier'
+import { ClipboardList, Frown, Utensils } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 
 interface Restaurant {
@@ -61,13 +63,13 @@ export function RestaurantDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-orange-50 flex items-center justify-center">
+      <div className="min-h-screen bg-bg flex items-center justify-center">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
           className="text-4xl"
         >
-          🍽️
+          <Utensils size={32} strokeWidth={1.5} aria-hidden="true" />
         </motion.div>
       </div>
     )
@@ -75,9 +77,9 @@ export function RestaurantDetail() {
 
   if (!restaurant) {
     return (
-      <div className="min-h-screen bg-orange-50 pb-24 px-6 pt-12">
+      <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
         <EmptyState
-          emoji="😢"
+          icon={Frown}
           title="Restaurant not found"
           description="This restaurant may have been removed or doesn't exist."
           action={{ label: 'Go Home', onClick: () => navigate('/') }}
@@ -87,48 +89,48 @@ export function RestaurantDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 pb-24">
-      <div className="bg-white">
+    <div className="min-h-screen bg-bg pb-24">
+      <div className="bg-surface">
         <div className="p-6">
-          <button onClick={() => navigate(-1)} className="text-orange-500 mb-4">← Back</button>
-          <h1 className="text-3xl font-black text-gray-900">{restaurant.name}</h1>
-          <p className="text-gray-500 mt-1">{restaurant.cuisine} • {'💸'.repeat(restaurant.priceRange)}</p>
+          <button onClick={() => navigate(-1)} className="text-primary-active mb-4">Back</button>
+          <h1 className="text-3xl font-semibold text-text">{restaurant.name}</h1>
+          <p className="text-text-muted mt-1">{restaurant.cuisine} • <PriceTier level={restaurant.priceRange} /></p>
           <div className="flex items-center gap-2 mt-2">
-            <span className="text-orange-500">⭐</span>
-            <span className="font-bold">{restaurant.rating}</span>
-            <span className="text-gray-400">({restaurant.reviewCount} reviews)</span>
+            <span className="text-primary-active">⭐</span>
+            <span className="font-semibold">{restaurant.rating}</span>
+            <span className="text-text-subtle">({restaurant.reviewCount} reviews)</span>
           </div>
-          <p className="text-gray-600 mt-3">{restaurant.description}</p>
-          <p className="text-gray-400 text-sm mt-2">📍 {restaurant.address}</p>
+          <p className="text-text-muted mt-3">{restaurant.description}</p>
+          <p className="text-text-subtle text-sm mt-2">{restaurant.address}</p>
           
           <div className="flex gap-2 mt-4">
-            <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">{restaurant.atmosphere}</span>
-            <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">{restaurant.noiseLevel}</span>
-            {restaurant.dateSuitability && <span className="px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-sm">❤️ Date-friendly</span>}
+            <span className="px-3 py-1 bg-primary-subtle text-primary-active rounded-full text-sm">{restaurant.atmosphere}</span>
+            <span className="px-3 py-1 bg-info-subtle text-text rounded-full text-sm">{restaurant.noiseLevel}</span>
+            {restaurant.dateSuitability && <span className="px-3 py-1 bg-danger-subtle text-text rounded-full text-sm">Date-friendly</span>}
           </div>
         </div>
       </div>
 
       <div className="p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Menu</h2>
+        <h2 className="text-xl font-semibold text-text mb-4">Menu</h2>
         {restaurant.menuItems.length === 0 ? (
           <EmptyState
-            emoji="📋"
+            icon={ClipboardList}
             title="Menu not available"
             description="This restaurant hasn't uploaded their menu yet. Be the first to add items!"
           />
         ) : (
           <div className="space-y-3">
             {restaurant.menuItems.map(item => (
-              <div key={item.id} className="bg-white rounded-xl p-4 shadow-sm">
+              <div key={item.id} className="bg-surface rounded-xl p-4 shadow-sm">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="font-bold text-gray-900">{item.name}</h3>
-                    <p className="text-sm text-gray-500">{item.description}</p>
+                    <h3 className="font-semibold text-text">{item.name}</h3>
+                    <p className="text-sm text-text-muted">{item.description}</p>
                   </div>
                   <div className="text-right">
-                    {item.price && <span className="font-bold text-orange-600">Rp{item.price.toLocaleString()}</span>}
-                    {item.isPopular && <span className="ml-2 text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">Popular</span>}
+                    {item.price && <span className="font-semibold text-primary-active">Rp{item.price.toLocaleString()}</span>}
+                    {item.isPopular && <span className="ml-2 text-xs bg-danger-subtle text-danger px-2 py-1 rounded-full">Popular</span>}
                   </div>
                 </div>
               </div>
@@ -141,9 +143,9 @@ export function RestaurantDetail() {
         <motion.button
           whileTap={{ scale: 0.98 }}
           onClick={() => setShowVisitForm(true)}
-          className="w-full bg-orange-500 text-white font-bold py-4 rounded-2xl shadow-lg"
+          className="w-full bg-primary text-text font-semibold py-4 rounded-xl shadow-md"
         >
-          ✅ Mark as Visited
+          Mark as visited
         </motion.button>
       </div>
 
@@ -152,9 +154,9 @@ export function RestaurantDetail() {
           <motion.div
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
-            className="bg-white rounded-2xl p-6 w-full max-w-md"
+            className="bg-surface rounded-xl p-6 w-full max-w-md"
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">How was it?</h2>
+            <h2 className="text-2xl font-semibold text-text mb-4">How was it?</h2>
             <div className="flex gap-2 mb-4">
               {[1,2,3,4,5].map(n => (
                 <button
@@ -168,11 +170,11 @@ export function RestaurantDetail() {
             </div>
             <label className="flex items-center gap-2 mb-6">
               <input type="checkbox" checked={wouldReturn} onChange={e => setWouldReturn(e.target.checked)} />
-              <span className="text-gray-700">Would eat again</span>
+              <span className="text-text">Would eat again</span>
             </label>
             <div className="flex gap-3">
-              <button onClick={() => setShowVisitForm(false)} className="flex-1 py-3 bg-gray-100 rounded-xl">Cancel</button>
-              <button onClick={handleMarkVisited} className="flex-1 py-3 bg-orange-500 text-white rounded-xl font-bold">Save</button>
+              <button onClick={() => setShowVisitForm(false)} className="flex-1 py-3 bg-surface-alt rounded-xl">Cancel</button>
+              <button onClick={handleMarkVisited} className="flex-1 py-3 bg-primary text-text rounded-xl font-semibold">Save</button>
             </div>
           </motion.div>
         </div>

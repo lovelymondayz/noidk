@@ -4,21 +4,32 @@
 
 @layer base {
   body {
-    @apply bg-orange-50 text-gray-900 antialiased;
+    @apply bg-bg text-text antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-active ring-offset-2 ring-offset-bg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-orange-500 text-white font-bold py-3 px-6 rounded-2xl shadow-lg active:scale-95 transition-transform;
+    @apply rounded-full bg-primary px-6 py-3 font-semibold text-text shadow-sm transition-colors duration-fast hover:bg-primary-hover disabled:opacity-50;
   }
-  
+
   .btn-secondary {
-    @apply bg-white text-orange-500 font-bold py-3 px-6 rounded-2xl shadow-md border-2 border-orange-500 active:scale-95 transition-transform;
+    @apply rounded-full border border-border-strong bg-surface px-6 py-3 font-semibold text-text transition-colors duration-fast hover:bg-surface-alt;
   }
 
   .card {
-    @apply bg-white rounded-2xl shadow-md overflow-hidden;
+    @apply overflow-hidden rounded-xl border border-border bg-surface shadow-sm;
   }
 }

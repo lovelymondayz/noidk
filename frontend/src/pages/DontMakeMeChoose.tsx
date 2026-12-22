@@ -1,32 +1,9 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { MOODS, BUDGETS, DISTANCES } from '../lib/options'
+import { PriceTier } from '../components/ui/PriceTier'
 import { getApi } from '../services/api'
-
-const MOODS = [
-  { emoji: '🍜', label: 'Comfort', value: 'comfort' },
-  { emoji: '🍔', label: 'Fast', value: 'fast' },
-  { emoji: '🍣', label: 'Fancy', value: 'fancy' },
-  { emoji: '🌶️', label: 'Spicy', value: 'spicy' },
-  { emoji: '☕', label: 'Chill', value: 'chill' },
-  { emoji: '🍰', label: 'Dessert', value: 'dessert' },
-  { emoji: '🥗', label: 'Healthy', value: 'healthy' },
-  { emoji: '🎲', label: 'Surprise', value: 'surprise' },
-]
-
-const BUDGETS = [
-  { emoji: '💸', label: 'Under Rp50K', value: 1 },
-  { emoji: '💸💸', label: 'Rp50K–100K', value: 2 },
-  { emoji: '💸💸💸', label: 'Rp100K–250K', value: 3 },
-  { emoji: '💸💸💸💸', label: 'Anything', value: 4 },
-]
-
-const DISTANCES = [
-  { emoji: '🚶', label: 'Walking', value: 1 },
-  { emoji: '🛵', label: 'Under 5 km', value: 5 },
-  { emoji: '🚗', label: 'Under 10 km', value: 10 },
-  { emoji: '🌎', label: 'Anywhere', value: 50 },
-]
 
 export function DontMakeMeChoose() {
   const navigate = useNavigate()
@@ -69,21 +46,21 @@ export function DontMakeMeChoose() {
 
   if (result) {
     return (
-      <div className="min-h-screen bg-orange-50 pb-24 px-6 pt-12">
+      <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white rounded-2xl p-6 shadow-lg"
+          className="bg-surface rounded-xl p-6 shadow-md"
         >
-          <h2 className="text-2xl font-black text-gray-900 mb-2">NoIDK Decides:</h2>
-          <h1 className="text-3xl font-black text-orange-500 mb-4">{result.name}</h1>
-          <p className="text-gray-500 mb-4">{result.cuisine} • {'💸'.repeat(result.priceRange)}</p>
+          <h2 className="text-2xl font-semibold text-text mb-2">NoIDK Decides:</h2>
+          <h1 className="text-3xl font-semibold text-primary-active mb-4">{result.name}</h1>
+          <p className="text-text-muted mb-4">{result.cuisine} • <PriceTier level={result.priceRange} /></p>
           
-          <div className="border-t border-orange-100 pt-4 mb-6">
-            <h3 className="text-sm font-semibold text-gray-500 mb-3">Why we picked this</h3>
+          <div className="border-t border-border pt-4 mb-6">
+            <h3 className="text-sm font-semibold text-text-muted mb-3">Why we picked this</h3>
             <div className="space-y-2">
               {result.reasons?.map((reason: string, i: number) => (
-                <div key={i} className="flex items-center gap-2 text-gray-700">
+                <div key={i} className="flex items-center gap-2 text-text">
                   <span>{reason}</span>
                 </div>
               ))}
@@ -91,8 +68,8 @@ export function DontMakeMeChoose() {
           </div>
 
           <div className="flex gap-3">
-            <button onClick={() => navigate('/')} className="flex-1 py-3 bg-orange-500 text-white rounded-xl font-bold">LET'S GO →</button>
-            <button onClick={() => { setResult(null); setStep(0) }} className="flex-1 py-3 bg-gray-100 rounded-xl">TRY AGAIN</button>
+            <button onClick={() => navigate('/')} className="flex-1 py-3 bg-primary text-text rounded-xl font-semibold">View restaurant</button>
+            <button onClick={() => { setResult(null); setStep(0) }} className="flex-1 py-3 bg-surface-alt rounded-xl">TRY AGAIN</button>
           </div>
         </motion.div>
       </div>
@@ -100,19 +77,19 @@ export function DontMakeMeChoose() {
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 pb-24 px-6 pt-12">
+    <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
       <motion.h1
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-3xl font-black text-center text-gray-900 mb-2"
+        className="text-3xl font-semibold text-center text-text mb-2"
       >
-        🤔 Don't Make Me Choose
+        Don't make me choose
       </motion.h1>
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
-        className="text-center text-gray-500 mb-8"
+        className="text-center text-text-muted mb-8"
       >
         Answer 3 questions. We'll handle the rest.
       </motion.p>
@@ -120,7 +97,7 @@ export function DontMakeMeChoose() {
       <div className="mb-6">
         <div className="flex gap-2">
           {[0,1,2].map(i => (
-            <div key={i} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-orange-500' : 'bg-gray-200'}`} />
+            <div key={i} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-primary' : 'bg-border'}`} />
           ))}
         </div>
       </div>
@@ -129,10 +106,10 @@ export function DontMakeMeChoose() {
         key={step}
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
-        className="bg-white rounded-2xl p-6 shadow-sm"
+        className="bg-surface rounded-xl p-6 shadow-sm"
       >
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">{steps[step].question}</h2>
-        <p className="text-gray-500 mb-6">{steps[step].subtitle}</p>
+        <h2 className="text-2xl font-semibold text-text mb-2">{steps[step].question}</h2>
+        <p className="text-text-muted mb-6">{steps[step].subtitle}</p>
 
         {step === 0 && (
           <div className="grid grid-cols-2 gap-3">
@@ -140,9 +117,9 @@ export function DontMakeMeChoose() {
               <button
                 key={m.value}
                 onClick={() => setVibe(m.value)}
-                className={`p-4 rounded-xl border-2 text-center transition ${vibe === m.value ? 'border-orange-500 bg-orange-50' : 'border-gray-100'}`}
+                className={`p-4 rounded-xl border-2 text-center transition ${vibe === m.value ? 'border-primary bg-primary-subtle' : 'border-border'}`}
               >
-                <span className="text-3xl">{m.emoji}</span>
+                <m.icon size={32} strokeWidth={1.5} className="mx-auto" aria-hidden="true" />
                 <p className="text-sm font-medium mt-1">{m.label}</p>
               </button>
             ))}
@@ -155,9 +132,9 @@ export function DontMakeMeChoose() {
               <button
                 key={b.value}
                 onClick={() => setBudget(b.value)}
-                className={`w-full p-4 rounded-xl border-2 text-left transition ${budget === b.value ? 'border-orange-500 bg-orange-50' : 'border-gray-100'}`}
+                className={`w-full p-4 rounded-xl border-2 text-left transition ${budget === b.value ? 'border-primary bg-primary-subtle' : 'border-border'}`}
               >
-                <span className="font-bold">{b.emoji} {b.label}</span>
+                <span className="font-semibold">{b.label}</span>
               </button>
             ))}
           </div>
@@ -169,9 +146,9 @@ export function DontMakeMeChoose() {
               <button
                 key={d.value}
                 onClick={() => setDistance(d.value)}
-                className={`w-full p-4 rounded-xl border-2 text-left transition ${distance === d.value ? 'border-orange-500 bg-orange-50' : 'border-gray-100'}`}
+                className={`w-full p-4 rounded-xl border-2 text-left transition ${distance === d.value ? 'border-primary bg-primary-subtle' : 'border-border'}`}
               >
-                <span className="font-bold">{d.emoji} {d.label}</span>
+                <span className="font-semibold">{d.label}</span>
               </button>
             ))}
           </div>
@@ -179,13 +156,13 @@ export function DontMakeMeChoose() {
       </motion.div>
 
       <motion.button
-        whileHover={{ scale: 1.02 }}
+       
         whileTap={{ scale: 0.98 }}
         onClick={handleNext}
         disabled={loading || (step === 0 && !vibe) || (step === 1 && !budget) || (step === 2 && !distance)}
-        className="w-full bg-orange-500 text-white font-black text-xl py-5 rounded-2xl shadow-xl mt-6 disabled:opacity-50"
+        className="w-full bg-primary text-text font-semibold text-lg py-4 rounded-full shadow-md mt-6 disabled:opacity-50"
       >
-        {loading ? '✨ Picking...' : step < 2 ? 'NEXT →' : '🎲 LET NOIDK DECIDE'}
+        {loading ? 'Picking…' : step < 2 ? 'Next' : 'Let NoIDK decide'}
       </motion.button>
     </div>
   )

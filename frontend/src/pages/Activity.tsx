@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useAuthStore } from '../store/authStore'
 import { getApi } from '../services/api'
+import { Lock, Utensils } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 
 interface Visit {
@@ -48,9 +49,9 @@ export function Activity() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-orange-50 pb-24 px-6 pt-12">
+      <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
         <EmptyState
-          emoji="🔒"
+          icon={Lock}
           title="Login required"
           description="Sign in to see your food journey and activity."
           action={{ label: 'Login', onClick: () => window.location.href = '/login' }}
@@ -61,24 +62,24 @@ export function Activity() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-orange-50 pb-24 px-6 pt-12 flex items-center justify-center">
+      <div className="min-h-screen bg-bg pb-24 px-6 pt-12 flex items-center justify-center">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
           className="text-4xl"
         >
-          🍽️
+          <Utensils size={32} strokeWidth={1.5} aria-hidden="true" />
         </motion.div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 pb-24 px-6 pt-12">
+    <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
       <motion.h1
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-3xl font-black text-gray-900 mb-2"
+        className="text-3xl font-semibold text-text mb-2"
       >
         Activity
       </motion.h1>
@@ -86,7 +87,7 @@ export function Activity() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
-        className="text-gray-500 mb-8"
+        className="text-text-muted mb-8"
       >
         Your food journey so far.
       </motion.p>
@@ -98,37 +99,37 @@ export function Activity() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-2xl p-5 shadow-sm text-center"
+            className="bg-surface rounded-xl p-5 shadow-sm text-center"
           >
-            <span className="text-3xl font-black text-orange-500">{stats.totalVisits}</span>
-            <p className="text-sm text-gray-500 mt-1">Places Visited</p>
+            <span className="text-3xl font-semibold text-primary-active">{stats.totalVisits}</span>
+            <p className="text-sm text-text-muted mt-1">Places Visited</p>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.4 }}
-            className="bg-white rounded-2xl p-5 shadow-sm text-center"
+            className="bg-surface rounded-xl p-5 shadow-sm text-center"
           >
-            <span className="text-3xl font-black text-orange-500">{stats.cuisinesTried}</span>
-            <p className="text-sm text-gray-500 mt-1">Cuisines Tried</p>
+            <span className="text-3xl font-semibold text-primary-active">{stats.cuisinesTried}</span>
+            <p className="text-sm text-text-muted mt-1">Cuisines Tried</p>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.5 }}
-            className="bg-white rounded-2xl p-5 shadow-sm text-center"
+            className="bg-surface rounded-xl p-5 shadow-sm text-center"
           >
-            <span className="text-3xl font-black text-orange-500">{stats.wouldReturnCount}</span>
-            <p className="text-sm text-gray-500 mt-1">Would Return</p>
+            <span className="text-3xl font-semibold text-primary-active">{stats.wouldReturnCount}</span>
+            <p className="text-sm text-text-muted mt-1">Would Return</p>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.6 }}
-            className="bg-white rounded-2xl p-5 shadow-sm text-center"
+            className="bg-surface rounded-xl p-5 shadow-sm text-center"
           >
-            <span className="text-3xl font-black text-orange-500">{stats.lifetimeXp}</span>
-            <p className="text-sm text-gray-500 mt-1">Total XP</p>
+            <span className="text-3xl font-semibold text-primary-active">{stats.lifetimeXp}</span>
+            <p className="text-sm text-text-muted mt-1">Total XP</p>
           </motion.div>
         </div>
       )}
@@ -138,13 +139,13 @@ export function Activity() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
-        className="bg-white rounded-2xl p-6 shadow-sm"
+        className="bg-surface rounded-xl p-6 shadow-sm"
       >
-        <h2 className="text-xl font-bold text-gray-800 mb-4">My Food Journey</h2>
+        <h2 className="text-xl font-semibold text-text mb-4">My Food Journey</h2>
 
         {visits.length === 0 ? (
           <EmptyState
-            emoji="🍽️"
+            icon={Utensils}
             title="No visits yet"
             description="Start exploring restaurants and mark them as visited to build your food journey."
             action={{ label: 'Discover Places', onClick: () => window.location.href = '/discover' }}
@@ -160,12 +161,12 @@ export function Activity() {
                 className="flex items-center gap-3"
               >
                 <span className="text-2xl">
-                  {v.cuisine === 'japanese' ? '🍣' : v.cuisine === 'indonesian' ? '🍛' : v.cuisine === 'chinese' ? '🍜' : v.cuisine === 'italian' ? '🍕' : v.cuisine === 'korean' ? '🥘' : v.cuisine === 'western' ? '🍔' : v.cuisine === 'coffee' ? '☕' : v.cuisine === 'dessert' ? '🍰' : '🍽️'}
+                  <Utensils size={24} strokeWidth={1.5} aria-hidden="true" />
                 </span>
                 <div className="flex-1">
-                  <p className="font-medium text-gray-800">{v.name}</p>
-                  <p className="text-sm text-gray-500">
-                    {new Date(v.visitedAt).toLocaleDateString()} · ⭐ {v.rating}/5 {v.wouldReturn ? '· ❤️ Would return' : ''}
+                  <p className="font-medium text-text">{v.name}</p>
+                  <p className="text-sm text-text-muted">
+                    {new Date(v.visitedAt).toLocaleDateString()} · Rated {v.rating}/5 {v.wouldReturn ? '· Would return' : ''}
                   </p>
                 </div>
               </motion.div>

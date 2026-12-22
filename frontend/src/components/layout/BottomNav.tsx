@@ -1,31 +1,38 @@
-import { motion } from 'framer-motion'
+import { NavLink } from 'react-router-dom'
+import { Dices, History, House, Search, User } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 
 export function BottomNav() {
   const { isAuthenticated } = useAuthStore()
 
   const navItems = [
-    { label: 'Home', icon: '🏠', path: '/' },
-    { label: 'Discover', icon: '🔍', path: '/discover' },
-    { label: 'Spin', icon: '🎲', path: '/spin' },
-    { label: 'Activity', icon: '📊', path: '/activity' },
-    { label: 'Profile', icon: '👤', path: isAuthenticated ? '/profile' : '/login' },
+    { label: 'Home', icon: House, path: '/' },
+    { label: 'Discover', icon: Search, path: '/discover' },
+    { label: 'Spin', icon: Dices, path: '/spin' },
+    { label: 'Activity', icon: History, path: '/activity' },
+    { label: 'Profile', icon: User, path: isAuthenticated ? '/profile' : '/login' },
   ]
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-orange-100 px-4 py-2 z-50">
-      <div className="max-w-md mx-auto flex justify-around">
-        {navItems.map((item) => (
-          <motion.button
-            key={item.path}
-            whileTap={{ scale: 0.9 }}
-            className="flex flex-col items-center py-2 px-3 rounded-xl text-gray-500 hover:text-orange-500 transition-colors"
-          >
-            <span className="text-2xl">{item.icon}</span>
-            <span className="text-xs mt-1 font-medium">{item.label}</span>
-          </motion.button>
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface px-4 py-2">
+      <ul className="mx-auto flex max-w-md justify-around">
+        {navItems.map(({ label, icon: Icon, path }) => (
+          <li key={path}>
+            <NavLink
+              to={path}
+              end={path === '/'}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-xs font-medium transition-colors duration-fast ${
+                  isActive ? 'text-primary-active' : 'text-text-muted hover:text-text'
+                }`
+              }
+            >
+              <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+              {label}
+            </NavLink>
+          </li>
         ))}
-      </div>
+      </ul>
     </nav>
   )
 }

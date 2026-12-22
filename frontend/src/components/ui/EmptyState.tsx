@@ -1,7 +1,7 @@
-import { motion } from 'framer-motion'
+import type { LucideIcon } from 'lucide-react'
 
 interface EmptyStateProps {
-  emoji: string
+  icon: LucideIcon
   title: string
   description: string
   action?: {
@@ -10,21 +10,17 @@ interface EmptyStateProps {
   }
 }
 
-export function EmptyState({ emoji, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center py-16 px-6 text-center"
-    >
-      <span className="text-6xl mb-4">{emoji}</span>
-      <h3 className="text-xl font-bold text-gray-800 mb-2">{title}</h3>
-      <p className="text-gray-500 mb-6 max-w-xs">{description}</p>
+    <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+      <Icon size={40} strokeWidth={1.5} className="mb-4 text-text-subtle" aria-hidden="true" />
+      <h3 className="mb-2 text-xl font-semibold text-text">{title}</h3>
+      <p className="mb-6 max-w-xs text-text-muted">{description}</p>
       {action && (
         <button onClick={action.onClick} className="btn-primary">
           {action.label}
         </button>
       )}
-    </motion.div>
+    </div>
   )
 }
