@@ -1,14 +1,21 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 	"github.com/lovelymondayz/noidk/backend/config"
 	"github.com/lovelymondayz/noidk/backend/db"
 	"github.com/lovelymondayz/noidk/backend/handlers"
 	"github.com/lovelymondayz/noidk/backend/middleware"
-	"github.com/joho/godotenv"
 )
 
 func main() {
@@ -66,7 +73,25 @@ func main() {
 	r.GET("/api/search", restaurantHandler.FullSearch)
 
 	log.Printf("🚀 NoIDK backend starting on :%s", cfg.AppPort)
-	if err := r.Run(":" + cfg.AppPort); err != nil {
-		log.Fatal(err)
+	runServer(&http.Server{Addr: ":" + cfg.AppPort, Handler: r})
+}
+
+// runServer serves until SIGINT/SIGTERM, then shuts down with a 10s timeout.
+func runServer(srv *http.Server) {
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("server: %v", err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Println("shutting down server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Printf("server shutdown: %v", err)
 	}
 }
