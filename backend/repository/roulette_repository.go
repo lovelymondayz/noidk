@@ -95,8 +95,8 @@ func (r *RouletteRepository) GetScoredRestaurants(ctx context.Context, latitude,
 
 		// Score: rating (0.4) + popularity (0.3) + distance (0.3)
 		score := 0.0
-		score += (rating / 5.0) * 0.4                    // Rating weight
-		score += (float64(reviewCount) / 100.0) * 0.3    // Popularity weight
+		score += (rating / 5.0) * 0.4                       // Rating weight
+		score += (float64(reviewCount) / 100.0) * 0.3       // Popularity weight
 		score += (1.0 - math.Min(distance/20.0, 1.0)) * 0.3 // Distance weight
 
 		results = append(results, map[string]interface{}{

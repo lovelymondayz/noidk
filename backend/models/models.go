@@ -7,42 +7,42 @@ import (
 )
 
 type User struct {
-	ID             uuid.UUID       `json:"id" db:"id"`
-	Username       string          `json:"username" db:"username"`
-	Email          string          `json:"email" db:"email"`
-	PasswordHash   string          `json:"-" db:"password_hash"`
-	AvatarURL      *string         `json:"avatarUrl" db:"avatar_url"`
-	Bio            *string         `json:"bio" db:"bio"`
-	Level          int             `json:"level" db:"level"`
-	LifetimeXP     int             `json:"lifetimeXp" db:"lifetime_xp"`
-	MonthlyXP      int             `json:"monthlyXp" db:"monthly_xp"`
-	MonthlyXpMonth int             `json:"-" db:"monthly_xp_month"`
-	Preferences    map[string]any  `json:"preferences" db:"preferences"`
-	Latitude       *float64        `json:"latitude" db:"latitude"`
-	Longitude      *float64        `json:"longitude" db:"longitude"`
-	CreatedAt      time.Time       `json:"createdAt" db:"created_at"`
-	UpdatedAt      time.Time       `json:"updatedAt" db:"updated_at"`
+	ID             uuid.UUID      `json:"id" db:"id"`
+	Username       string         `json:"username" db:"username"`
+	Email          string         `json:"email" db:"email"`
+	PasswordHash   string         `json:"-" db:"password_hash"`
+	AvatarURL      *string        `json:"avatarUrl" db:"avatar_url"`
+	Bio            *string        `json:"bio" db:"bio"`
+	Level          int            `json:"level" db:"level"`
+	LifetimeXP     int            `json:"lifetimeXp" db:"lifetime_xp"`
+	MonthlyXP      int            `json:"monthlyXp" db:"monthly_xp"`
+	MonthlyXpMonth int            `json:"-" db:"monthly_xp_month"`
+	Preferences    map[string]any `json:"preferences" db:"preferences"`
+	Latitude       *float64       `json:"latitude" db:"latitude"`
+	Longitude      *float64       `json:"longitude" db:"longitude"`
+	CreatedAt      time.Time      `json:"createdAt" db:"created_at"`
+	UpdatedAt      time.Time      `json:"updatedAt" db:"updated_at"`
 }
 
 type Restaurant struct {
-	ID              uuid.UUID        `json:"id" db:"id"`
-	Name            string           `json:"name" db:"name"`
-	Description     *string          `json:"description" db:"description"`
-	Address         string           `json:"address" db:"address"`
-	Latitude        float64          `json:"latitude" db:"latitude"`
-	Longitude       float64          `json:"longitude" db:"longitude"`
-	Cuisine         string           `json:"cuisine" db:"cuisine"`
-	PriceRange      int              `json:"priceRange" db:"price_range"`
-	Rating          float64          `json:"rating" db:"rating"`
-	ReviewCount     int              `json:"reviewCount" db:"review_count"`
-	OpeningHours    map[string]any   `json:"openingHours" db:"opening_hours"`
-	Atmosphere      *string          `json:"atmosphere" db:"atmosphere"`
-	NoiseLevel      *string          `json:"noiseLevel" db:"noise_level"`
-	DateSuitability bool             `json:"dateSuitability" db:"date_suitability"`
-	ImageURL        *string          `json:"imageUrl" db:"image_url"`
-	ExternalSources map[string]any   `json:"externalSources" db:"external_sources"`
-	CreatedAt       time.Time        `json:"createdAt" db:"created_at"`
-	UpdatedAt       time.Time        `json:"updatedAt" db:"updated_at"`
+	ID              uuid.UUID      `json:"id" db:"id"`
+	Name            string         `json:"name" db:"name"`
+	Description     *string        `json:"description" db:"description"`
+	Address         string         `json:"address" db:"address"`
+	Latitude        float64        `json:"latitude" db:"latitude"`
+	Longitude       float64        `json:"longitude" db:"longitude"`
+	Cuisine         string         `json:"cuisine" db:"cuisine"`
+	PriceRange      int            `json:"priceRange" db:"price_range"`
+	Rating          float64        `json:"rating" db:"rating"`
+	ReviewCount     int            `json:"reviewCount" db:"review_count"`
+	OpeningHours    map[string]any `json:"openingHours" db:"opening_hours"`
+	Atmosphere      *string        `json:"atmosphere" db:"atmosphere"`
+	NoiseLevel      *string        `json:"noiseLevel" db:"noise_level"`
+	DateSuitability bool           `json:"dateSuitability" db:"date_suitability"`
+	ImageURL        *string        `json:"imageUrl" db:"image_url"`
+	ExternalSources map[string]any `json:"externalSources" db:"external_sources"`
+	CreatedAt       time.Time      `json:"createdAt" db:"created_at"`
+	UpdatedAt       time.Time      `json:"updatedAt" db:"updated_at"`
 }
 
 type MenuItem struct {

@@ -54,13 +54,13 @@ func (r *UserRepository) GetByEmail(ctx context.Context, email string) (map[stri
 	}
 
 	return map[string]interface{}{
-		"id":          id,
-		"username":    username,
-		"email":       email,
+		"id":           id,
+		"username":     username,
+		"email":        email,
 		"passwordHash": storedHash,
-		"level":       level,
-		"lifetimeXp":  lifetimeXp,
-		"monthlyXp":   monthlyXp,
+		"level":        level,
+		"lifetimeXp":   lifetimeXp,
+		"monthlyXp":    monthlyXp,
 	}, nil
 }
 
@@ -80,14 +80,14 @@ func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (map[string]
 	}
 
 	return map[string]interface{}{
-		"id":          id,
-		"username":    username,
-		"email":       email,
-		"level":       level,
-		"lifetimeXp":  lifetimeXp,
-		"monthlyXp":   monthlyXp,
-		"avatarUrl":   avatarURL,
-		"bio":         bio,
+		"id":         id,
+		"username":   username,
+		"email":      email,
+		"level":      level,
+		"lifetimeXp": lifetimeXp,
+		"monthlyXp":  monthlyXp,
+		"avatarUrl":  avatarURL,
+		"bio":        bio,
 	}, nil
 }
 
@@ -163,11 +163,11 @@ func (r *UserRepository) GetStats(ctx context.Context, userID uuid.UUID) (map[st
 	}
 
 	return map[string]interface{}{
-		"totalVisits":     totalVisits,
-		"cuisinesTried":   cuisinesTried,
+		"totalVisits":      totalVisits,
+		"cuisinesTried":    cuisinesTried,
 		"wouldReturnCount": wouldReturnCount,
-		"level":           level,
-		"lifetimeXp":      lifetimeXp,
+		"level":            level,
+		"lifetimeXp":       lifetimeXp,
 	}, nil
 }
 

@@ -56,7 +56,7 @@ func (h *RestaurantHandler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
 			"restaurants": restaurants,
-			"meta": gin.H{"page": 1, "limit": 20, "total": total},
+			"meta":        gin.H{"page": 1, "limit": 20, "total": total},
 		},
 	})
 }

@@ -31,7 +31,7 @@ func (h *UserHandler) GetProfile(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
-			"user":  profile,
+			"user":   profile,
 			"visits": visits,
 			"stats":  stats,
 		},
