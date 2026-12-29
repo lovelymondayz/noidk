@@ -3,7 +3,7 @@
 # Usage: ./scripts/update.sh [--force]
 set -e
 
-PROJECT_DIR="/root/hermes/noidk"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 COMPOSE="docker compose"
 
 cd "$PROJECT_DIR"
