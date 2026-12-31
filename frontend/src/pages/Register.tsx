@@ -20,7 +20,7 @@ export function Register() {
 
     try {
       const res = await authService.register(username, email, password)
-      setAuth(res.user, res.accessToken, res.refreshToken)
+      setAuth(res.user, res.accessToken, res.refreshToken ?? null)
       navigate('/')
     } catch (err: any) {
       setError(err.message || 'Registration failed')

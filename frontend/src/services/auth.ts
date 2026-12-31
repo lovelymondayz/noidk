@@ -12,20 +12,29 @@ export interface AuthResponse {
     monthlyXp: number
   }
   accessToken: string
-  refreshToken: string
+  // The API does not issue refresh tokens yet.
+  refreshToken?: string
+}
+
+/** The API wraps every payload in `data`. */
+interface Wrapped<T> {
+  data: T
 }
 
 export const authService = {
   async register(username: string, email: string, password: string): Promise<AuthResponse> {
-    return getApi().post<AuthResponse>('/auth/register', { username, email, password })
+    const res = await getApi().post<Wrapped<AuthResponse>>('/auth/register', { username, email, password })
+    return res.data
   },
 
   async login(email: string, password: string): Promise<AuthResponse> {
-    return getApi().post<AuthResponse>('/auth/login', { email, password })
+    const res = await getApi().post<Wrapped<AuthResponse>>('/auth/login', { email, password })
+    return res.data
   },
 
   async refresh(refreshToken: string): Promise<{ accessToken: string }> {
-    return getApi().post<{ accessToken: string }>('/auth/refresh', { refreshToken })
+    const res = await getApi().post<Wrapped<{ accessToken: string }>>('/auth/refresh', { refreshToken })
+    return res.data
   },
 
   async logout(): Promise<void> {

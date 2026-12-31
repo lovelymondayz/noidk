@@ -19,7 +19,7 @@ export function Login() {
 
     try {
       const res = await authService.login(email, password)
-      setAuth(res.user, res.accessToken, res.refreshToken)
+      setAuth(res.user, res.accessToken, res.refreshToken ?? null)
       navigate('/')
     } catch (err: any) {
       setError(err.message || 'Invalid email or password')

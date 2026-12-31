@@ -15,7 +15,7 @@ interface AuthState {
   accessToken: string | null
   refreshToken: string | null
   isAuthenticated: boolean
-  setAuth: (user: AuthState['user'], accessToken: string, refreshToken: string) => void
+  setAuth: (user: AuthState['user'], accessToken: string, refreshToken: string | null) => void
   logout: () => void
   updateUser: (user: Partial<AuthState['user']>) => void
 }
