@@ -44,13 +44,15 @@ export function Spin() {
     await new Promise(resolve => setTimeout(resolve, 2000))
 
     try {
-      const res = await getApi().post<{ data: SpinResult }>('/roulette/spin', {
+      const res = await getApi().post<{ data: SpinResult & { message?: string } }>('/roulette/spin', {
         budget: budget || undefined,
         distanceKm: distanceKm || undefined,
         mood: mood || undefined,
         latitude: userLat,
         longitude: userLon,
       })
+      // No match comes back as a message without a restaurant.
+      if (!res.data.id) throw new Error(res.data.message || 'Nothing matches these filters.')
       setResult(res.data)
     } catch (err: any) {
       setError(err.message || 'Failed to spin')

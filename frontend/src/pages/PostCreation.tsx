@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getApi } from '../services/api'
 
@@ -14,6 +14,14 @@ export function PostCreation() {
   const [tagInput, setTagInput] = useState('')
   const [images, setImages] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
+  const [restaurants, setRestaurants] = useState<{ id: string; name: string }[]>([])
+  const [restaurantId, setRestaurantId] = useState('')
+
+  useEffect(() => {
+    getApi().get<{ data: { restaurants: { id: string; name: string }[] | null } }>('/restaurants')
+      .then(res => setRestaurants(res.data.restaurants || []))
+      .catch(() => setRestaurants([]))
+  }, [])
 
   const addTag = () => {
     if (tagInput.trim() && !tags.includes(tagInput.trim())) {
@@ -31,7 +39,7 @@ export function PostCreation() {
     setLoading(true)
     try {
       await getApi().post('/posts', {
-        restaurantId: 'temp-restaurant-id',
+        restaurantId,
         content,
         rating,
         wouldReturn,
@@ -67,6 +75,13 @@ export function PostCreation() {
       </motion.p>
 
       <div className="bg-surface rounded-xl p-6 shadow-sm space-y-4">
+        <div>
+          <label htmlFor="post-restaurant" className="block text-sm font-medium text-text mb-1">Restaurant</label>
+          <select id="post-restaurant" value={restaurantId} onChange={e => setRestaurantId(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-border">
+            <option value="">Choose a restaurant</option>
+            {restaurants.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </div>
         <div>
           <label className="block text-sm font-medium text-text mb-1">Review</label>
           <textarea
@@ -158,7 +173,7 @@ export function PostCreation() {
       <motion.button
         whileTap={{ scale: 0.98 }}
         onClick={handleSubmit}
-        disabled={loading || !content}
+        disabled={loading || !content || !restaurantId}
         className="w-full bg-primary text-text font-semibold text-lg py-4 rounded-full shadow-md mt-6 disabled:opacity-50"
       >
         {loading ? 'Posting…' : 'Post review'}

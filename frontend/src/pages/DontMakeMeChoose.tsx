@@ -31,12 +31,15 @@ export function DontMakeMeChoose() {
   const handleSubmit = async () => {
     setLoading(true)
     try {
-      const res = await getApi().post<{ data: any }>('/roulette/dont-make-me-choose', {
-        vibe,
+      const res = await getApi().post<{ data: any }>('/roulette/spin', {
+        // /roulette/dont-make-me-choose always returns the same sample restaurant.
+        mood: vibe,
         budget,
-        distance,
+        distanceKm: distance,
+        latitude: -6.2088,
+        longitude: 106.8456,
       })
-      setResult(res.data)
+      setResult(res.data.id ? res.data : null)
     } catch (err) {
       console.error(err)
     } finally {
@@ -68,7 +71,7 @@ export function DontMakeMeChoose() {
           </div>
 
           <div className="flex gap-3">
-            <button onClick={() => navigate('/')} className="flex-1 py-3 bg-primary text-text rounded-xl font-semibold">View restaurant</button>
+            <button onClick={() => navigate(`/restaurants/${result.id}`)} className="flex-1 py-3 bg-primary text-text rounded-xl font-semibold">View restaurant</button>
             <button onClick={() => { setResult(null); setStep(0) }} className="flex-1 py-3 bg-surface-alt rounded-xl">TRY AGAIN</button>
           </div>
         </motion.div>

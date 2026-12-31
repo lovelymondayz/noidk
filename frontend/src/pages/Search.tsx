@@ -27,7 +27,7 @@ export function Search() {
       setLoading(true)
       setSearched(true)
       getApi().get<{ data: { results: SearchResult[] } }>(`/search?q=${encodeURIComponent(query)}`)
-        .then(res => setResults(res.data.results))
+        .then(res => setResults(res.data.results || []))
         .catch(() => setResults([]))
         .finally(() => setLoading(false))
     } else {

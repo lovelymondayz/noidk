@@ -42,7 +42,7 @@ export function RestaurantDetail() {
     const fetch = async () => {
       try {
         const res = await getApi().get<{ data: Restaurant }>(`/restaurants/${id}`)
-        setRestaurant(res.data)
+        setRestaurant({ ...res.data, menuItems: res.data.menuItems || [] })
       } catch (err) {
         console.error(err)
       } finally {

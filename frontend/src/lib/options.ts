@@ -1,4 +1,4 @@
-import { Banknote, Bike, Cake, Car, Coffee, Dices, Flame, Footprints, Gem, Globe, Salad, Soup, Zap } from 'lucide-react'
+import { Banknote, Bike, Car, Coffee, Flame, Footprints, Gem, Globe, Soup } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface FilterOption<T extends string | number> {
@@ -8,14 +8,11 @@ export interface FilterOption<T extends string | number> {
 }
 
 export const MOODS: FilterOption<string>[] = [
-  { icon: Soup, label: 'Comfort', value: 'comfort' },
-  { icon: Zap, label: 'Fast', value: 'fast' },
-  { icon: Gem, label: 'Fancy', value: 'fancy' },
-  { icon: Flame, label: 'Spicy', value: 'spicy' },
-  { icon: Coffee, label: 'Chill', value: 'chill' },
-  { icon: Cake, label: 'Dessert', value: 'dessert' },
-  { icon: Salad, label: 'Healthy', value: 'healthy' },
-  { icon: Dices, label: 'Surprise', value: 'surprise' },
+  // The API matches these against each restaurant's atmosphere.
+  { icon: Soup, label: 'Casual', value: 'casual' },
+  { icon: Coffee, label: 'Cozy', value: 'cozy' },
+  { icon: Flame, label: 'Lively', value: 'lively' },
+  { icon: Gem, label: 'Upscale', value: 'upscale' },
 ]
 
 export const BUDGETS: FilterOption<number>[] = [
