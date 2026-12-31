@@ -1,30 +1,32 @@
-import { Banknote, Bike, Car, Coffee, Flame, Footprints, Gem, Globe, Soup } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-
-export interface FilterOption<T extends string | number> {
-  icon: LucideIcon
+export interface Option<T extends string | number> {
   label: string
   value: T
 }
 
-export const MOODS: FilterOption<string>[] = [
-  // The API matches these against each restaurant's atmosphere.
-  { icon: Soup, label: 'Casual', value: 'casual' },
-  { icon: Coffee, label: 'Cozy', value: 'cozy' },
-  { icon: Flame, label: 'Lively', value: 'lively' },
-  { icon: Gem, label: 'Upscale', value: 'upscale' },
+/** The API matches these against each restaurant's atmosphere. */
+export const MOODS: Option<string>[] = [
+  { label: 'Casual', value: 'casual' },
+  { label: 'Cozy', value: 'cozy' },
+  { label: 'Lively', value: 'lively' },
+  { label: 'Upscale', value: 'upscale' },
 ]
 
-export const BUDGETS: FilterOption<number>[] = [
-  { icon: Banknote, label: 'Under Rp50K', value: 1 },
-  { icon: Banknote, label: 'Rp50K–100K', value: 2 },
-  { icon: Banknote, label: 'Rp100K–250K', value: 3 },
-  { icon: Banknote, label: 'Anything', value: 4 },
+/** Price tiers. The API returns everything up to and including the chosen one. */
+export const BUDGETS: Option<number>[] = [
+  { label: 'Under Rp50K', value: 1 },
+  { label: 'Up to Rp100K', value: 2 },
+  { label: 'Up to Rp250K', value: 3 },
+  { label: 'Any budget', value: 4 },
 ]
 
-export const DISTANCES: FilterOption<number>[] = [
-  { icon: Footprints, label: 'Walking', value: 1 },
-  { icon: Bike, label: 'Under 5 km', value: 5 },
-  { icon: Car, label: 'Under 10 km', value: 10 },
-  { icon: Globe, label: 'Anywhere', value: 50 },
+export const DISTANCES: Option<number>[] = [
+  { label: 'Walking, 1 km', value: 1 },
+  { label: 'Within 5 km', value: 5 },
+  { label: 'Within 10 km', value: 10 },
+  { label: 'Up to 50 km', value: 50 },
 ]
+
+export const CUISINES: Option<string>[] = [
+  'american', 'bakery', 'chinese', 'coffee', 'dessert', 'healthy', 'indonesian',
+  'italian', 'japanese', 'korean', 'mexican', 'thai', 'western',
+].map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))

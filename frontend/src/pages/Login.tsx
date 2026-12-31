@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { AuthForm, TextField } from '../components/AuthForm'
 import { authService } from '../services/auth'
 import { useAuthStore } from '../store/authStore'
 
@@ -21,78 +21,28 @@ export function Login() {
       const res = await authService.login(email, password)
       setAuth(res.user, res.accessToken, res.refreshToken ?? null)
       navigate('/')
-    } catch (err: any) {
-      setError(err.message || 'Invalid email or password')
+    } catch (err) {
+      setError(err instanceof Error && err.message === 'Invalid email or password'
+        ? 'That email and password don\'t match. Check both and try again.'
+        : 'Sign in failed. Try again in a moment.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-bg px-6 py-12">
-      <div className="max-w-md mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
-        >
-          <h1 className="text-4xl font-semibold text-primary-active mb-2">NoIDK</h1>
-          <p className="text-text-muted">Never argue about where to eat again.</p>
-        </motion.div>
-
-        <motion.form
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          onSubmit={handleSubmit}
-          className="bg-surface rounded-xl p-6 shadow-sm"
-        >
-          <h2 className="text-2xl font-semibold text-text mb-6">Welcome back</h2>
-
-          {error && (
-            <div className="bg-danger-subtle border border-danger rounded-xl p-3 mb-4 text-center">
-              <p className="text-danger text-sm">{error}</p>
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-text mb-1">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-border focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition"
-                placeholder="you@example.com"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-text mb-1">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-border focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition"
-                placeholder="••••••••"
-                required
-              />
-            </div>
-          </div>
-
-          <button type="submit" disabled={loading} className="w-full btn-primary mt-6 text-lg disabled:opacity-50">
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-
-          <p className="text-center text-text-muted mt-4">
-            Don't have an account?{' '}
-            <Link to="/register" className="text-primary-active font-medium hover:underline">
-              Register
-            </Link>
-          </p>
-        </motion.form>
-      </div>
-    </div>
+    <AuthForm
+      title="Sign in"
+      intro="Picking a place works without an account. Reviews and visits need one."
+      error={error}
+      loading={loading}
+      submitLabel="Sign in"
+      loadingLabel="Signing in…"
+      onSubmit={handleSubmit}
+      footer={<>No account yet? <Link to="/register" className="btn btn-quiet px-2 text-primary underline">Create account</Link></>}
+    >
+      <TextField id="email" label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} required />
+      <TextField id="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} required />
+    </AuthForm>
   )
 }

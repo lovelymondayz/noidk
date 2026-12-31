@@ -166,3 +166,18 @@ export interface RecommendationInput {
   groupSize?: number
   vibe?: string
 }
+
+/** One restaurant, as the picker returns it. */
+export interface Pick {
+  id: string
+  name: string
+  cuisine: string
+  address: string
+  rating: number
+  reviewCount: number
+  priceRange: number
+  distanceKm: number
+  imageUrl?: string | null
+  atmosphere?: string | null
+  reasons: string[] | null
+}

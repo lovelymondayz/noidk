@@ -1,137 +1,65 @@
-import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+import { Notice, Skeleton } from '../components/Notice'
+import { SlipLine, Slip } from '../components/Slip'
+import { VisitList } from '../components/VisitList'
+import { useHistory } from '../hooks/useHistory'
 import { useAuthStore } from '../store/authStore'
-import { useState, useEffect } from 'react'
-import { getApi } from '../services/api'
-import { User, Utensils } from 'lucide-react'
-import { EmptyState } from '../components/ui/EmptyState'
 
 export function Profile() {
   const { user, isAuthenticated, logout } = useAuthStore()
-  const [stats, setStats] = useState<any>(null)
-  const [visits, setVisits] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      getApi().get<{ data: { stats: any, visits: any[] } }>(`/users/${user.id}`).then(res => {
-        setStats(res.data.stats)
-        setVisits(res.data.visits || [])
-      }).catch(() => {}).finally(() => setLoading(false))
-    } else {
-      setLoading(false)
-    }
-  }, [isAuthenticated, user])
+  const { visits, stats, loading, failed, reload } = useHistory()
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
-        <EmptyState
-          icon={User}
-          title="Not logged in"
-          description="Login or create an account to view your profile and food journey."
-          action={{ label: 'Login', onClick: () => window.location.href = '/login' }}
-        />
-      </div>
-    )
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-bg pb-24 px-6 pt-12 flex items-center justify-center">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          className="text-4xl"
-        >
-          <User size={32} strokeWidth={1.5} aria-hidden="true" />
-        </motion.div>
+      <div className="mx-auto max-w-2xl">
+        <h1 className="mb-6 text-3xl font-semibold text-text">Profile</h1>
+        <Notice title="You're not signed in" text="Sign in to see your level and the places you've been.">
+          <Link to="/login" className="btn btn-primary">Sign in</Link>
+          <Link to="/register" className="btn btn-outline">Create account</Link>
+        </Notice>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-surface rounded-xl p-6 shadow-sm mb-6"
-      >
-        <div className="flex items-center gap-4">
-          <div className="w-20 h-20 rounded-full bg-primary-subtle flex items-center justify-center text-3xl">
-            <User size={32} strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold text-text">@{user.username}</h1>
-            <p className="text-text-muted">Food Scout · Level {user.level}</p>
-            <p className="text-sm text-primary-active font-medium mt-1">{user.lifetimeXp} XP total</p>
-          </div>
-        </div>
-      </motion.div>
+    <div className="mx-auto max-w-2xl">
+      <h1 className="break-words text-3xl font-semibold text-text">@{user.username}</h1>
+      <p className="mt-2 break-all text-text-muted">{user.email}</p>
 
-      {stats && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-3 gap-4 mb-6"
-        >
-          <div className="bg-surface rounded-xl p-4 shadow-sm text-center">
-            <span className="text-2xl font-semibold text-primary-active">{stats.totalVisits}</span>
-            <p className="text-xs text-text-muted mt-1">Visits</p>
-          </div>
-          <div className="bg-surface rounded-xl p-4 shadow-sm text-center">
-            <span className="text-2xl font-semibold text-primary-active">{stats.cuisinesTried}</span>
-            <p className="text-xs text-text-muted mt-1">Cuisines</p>
-          </div>
-          <div className="bg-surface rounded-xl p-4 shadow-sm text-center">
-            <span className="text-2xl font-semibold text-primary-active">{stats.wouldReturnCount}</span>
-            <p className="text-xs text-text-muted mt-1">Would Return</p>
-          </div>
-        </motion.div>
-      )}
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="bg-surface rounded-xl p-6 shadow-sm mb-6"
-      >
-        <h2 className="text-lg font-semibold text-text mb-4">Recent Eats</h2>
-        {visits.length === 0 ? (
-          <EmptyState
-            icon={Utensils}
-            title="No eats yet"
-            description="Start exploring and marking restaurants as visited to build your food journey."
-            action={{ label: 'Discover Places', onClick: () => window.location.href = '/discover' }}
-          />
+      <div className="mt-6">
+        {loading ? (
+          <Skeleton label="Loading your profile" />
+        ) : failed ? (
+          <Notice alert title="Couldn't load your profile" text="Check your connection, then try again.">
+            <button type="button" onClick={reload} className="btn btn-primary">Try again</button>
+          </Notice>
         ) : (
-          <div className="space-y-3">
-            {visits.slice(0, 5).map(v => (
-              <div key={v.id} className="flex items-center gap-3">
-                <Utensils size={20} strokeWidth={1.5} aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-text">{v.name}</p>
-                  <p className="text-sm text-text-muted">{v.cuisine} • {v.visitedAt}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <>
+            {stats && (
+              <Slip>
+                <dl>
+                  <SlipLine label="Level">{stats.level}, {stats.lifetimeXp} XP</SlipLine>
+                  <SlipLine label="Visits">{stats.totalVisits}</SlipLine>
+                  <SlipLine label="Cuisines tried">{stats.cuisinesTried}</SlipLine>
+                  <SlipLine label="Would go back">{stats.wouldReturnCount}</SlipLine>
+                </dl>
+              </Slip>
+            )}
+            <h2 className="mb-3 mt-8 text-xl font-semibold text-text">Last places</h2>
+            {visits.length === 0 ? (
+              <p className="text-text-muted">None yet. Mark a restaurant as visited and it's listed here.</p>
+            ) : (
+              <VisitList visits={visits.slice(0, 5)} />
+            )}
+          </>
         )}
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="bg-surface rounded-xl p-6 shadow-sm"
-      >
-        <button
-          onClick={logout}
-          className="w-full py-3 bg-danger-subtle text-danger font-semibold rounded-xl hover:bg-danger-subtle transition"
-        >
-          Logout
-        </button>
-      </motion.div>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link to="/onboarding" className="btn btn-outline">Set my usual choices</Link>
+        <Link to="/post" className="btn btn-outline">Write a review</Link>
+        <button type="button" onClick={logout} className="btn btn-quiet">Sign out</button>
+      </div>
     </div>
   )
 }

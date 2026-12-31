@@ -14,4 +14,4 @@
 
 ## Design System
 
-Per-project accent: `#F97316` (Orange) — Warm, food-friendly, energetic.
+Per-project accent: `#A3195B` (Beet). See `DESIGN.md`.

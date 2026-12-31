@@ -1,248 +1,136 @@
-import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { MoodFilter, BudgetFilter, DistanceFilter } from '../components/ui/Filters'
-import { useFilterStore } from '../store/filterStore'
+import { Link, useNavigate } from 'react-router-dom'
+import { LocateFixed } from 'lucide-react'
+import { Notice, Skeleton } from '../components/Notice'
+import { OrderPad } from '../components/OrderPad'
+import { Rating } from '../components/Rating'
+import { RestaurantRow } from '../components/RestaurantRow'
+import { Slip } from '../components/Slip'
+import { FALLBACK, useVisitorLocation } from '../hooks/useVisitorLocation'
+import { capital, priceLabel } from '../lib/format'
 import { getApi } from '../services/api'
-import { MOODS, BUDGETS, DISTANCES } from '../lib/options'
-import { PriceTier } from '../components/ui/PriceTier'
-import { Globe, Loader, MapPin, Search, Utensils } from 'lucide-react'
-import { EmptyState } from '../components/ui/EmptyState'
+import { useFilterStore } from '../store/filterStore'
 
 interface Restaurant {
   id: string
   name: string
   cuisine: string
   rating: number
-  reviewCount: number
   priceRange: number
-  address: string
-  imageUrl: string
-  latitude: number
-  longitude: number
+  imageUrl: string | null
   distanceKm?: number
 }
 
 export function Home() {
   const navigate = useNavigate()
-  const { mood, budget, distanceKm, setMood, setBudget, setDistance } = useFilterStore()
+  const { mood, budget, distanceKm, cuisine, coords, reset } = useFilterStore()
+  const { status, request } = useVisitorLocation()
   const [restaurants, setRestaurants] = useState<Restaurant[]>([])
   const [loading, setLoading] = useState(true)
-  const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
-  // Request location on mount
   useEffect(() => {
-    if (!navigator.geolocation) {
-      setLocationStatus('error')
-      return
-    }
-
-    setLocationStatus('loading')
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setUserLocation({
-          lat: position.coords.latitude,
-          lon: position.coords.longitude,
-        })
-        setLocationStatus('success')
-      },
-      (error) => {
-        console.error('Geolocation error:', error)
-        setLocationStatus('error')
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
-    )
-  }, [])
-
-  // Fetch restaurants when location changes or filters change
-  useEffect(() => {
+    let stale = false
     const fetchRestaurants = async () => {
-      setLoading(true)
       try {
         const params = new URLSearchParams()
         if (mood) params.set('mood', mood)
         if (budget) params.set('budget', budget.toString())
+        if (cuisine) params.set('cuisine', cuisine)
         if (distanceKm) params.set('dist', distanceKm.toString())
-        if (userLocation) {
-          params.set('lat', userLocation.lat.toString())
-          params.set('lon', userLocation.lon.toString())
+        // The API only filters on distance when it knows from where.
+        const from = coords ?? (distanceKm ? FALLBACK : null)
+        if (from) {
+          params.set('lat', from.lat.toString())
+          params.set('lon', from.lon.toString())
         }
 
-        const res = await getApi().get<{ data: { restaurants: Restaurant[] } }>(`/restaurants?${params.toString()}`)
+        const res = await getApi().get<{ data: { restaurants: Restaurant[] | null } }>(`/restaurants?${params.toString()}`)
+        if (stale) return
         setRestaurants(res.data.restaurants || [])
-      } catch (err) {
-        console.error('Failed to fetch restaurants:', err)
+        setFailed(false)
+      } catch {
+        if (stale) return
         setRestaurants([])
+        setFailed(true)
       } finally {
-        setLoading(false)
+        if (!stale) setLoading(false)
       }
     }
     fetchRestaurants()
-  }, [mood, budget, distanceKm, userLocation])
+    return () => { stale = true }
+  }, [mood, budget, distanceKm, cuisine, coords, attempt])
 
-  const handleSpin = () => {
-    navigate('/spin', { state: { mood, budget, distanceKm, lat: userLocation?.lat, lon: userLocation?.lon } })
-  }
+  const count = restaurants.length
+  const nothing = !loading && !failed && count === 0
 
   return (
-    <div className="min-h-screen bg-bg pb-24">
-      {/* Hero Section */}
-      <div className="px-6 pt-12 pb-8 text-center">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-4xl font-semibold text-text mb-2"
-        >
-          Where are we eating?
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="text-lg text-text-muted mb-8"
-        >
-          Don't think. We'll pick.
-        </motion.p>
+    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <section aria-labelledby="ask">
+        <h1 id="ask" className="text-3xl font-semibold text-text md:text-4xl">Where are we eating?</h1>
+        <p className="mt-2 text-text-muted">Fill in what matters and leave the rest. NoIDK picks one place.</p>
 
-        {/* Location Status */}
-        {locationStatus === 'loading' && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="inline-flex items-center gap-2 bg-primary-subtle text-primary-active px-4 py-2 rounded-full text-sm font-medium mb-4"
-          >
-            <Loader size={16} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
-            <span>Finding your location...</span>
-          </motion.div>
-        )}
-        {locationStatus === 'success' && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2 bg-success-subtle text-text px-4 py-2 rounded-full text-sm font-medium mb-4"
-          >
-            <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
-            <span>Showing restaurants near you</span>
-          </motion.div>
-        )}
-        {locationStatus === 'error' && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2 bg-surface-alt text-text-muted px-4 py-2 rounded-full text-sm font-medium mb-4"
-          >
-            <Globe size={16} strokeWidth={1.5} aria-hidden="true" />
-            <span>Showing all restaurants (location unavailable)</span>
-          </motion.div>
-        )}
-
-        {/* Contextual Greeting */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
-          className="bg-surface rounded-xl p-6 shadow-sm mb-8"
-        >
-          <p className="text-sm text-text-subtle mb-1">
-            {new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}
+        <Slip className="mt-6">
+          <OrderPad />
+          <p className="mt-3 min-h-5 text-sm text-text-muted" role="status">
+            {loading ? 'Counting places…' : failed ? '' : nothing ? 'No place matches all of that.' : `${count} ${count === 1 ? 'place fits' : 'places fit'}.`}
           </p>
-          <p className="text-xl font-semibold text-text">
-            What are we eating tonight?
+          <button type="button" onClick={() => navigate('/spin', { state: { auto: true } })} disabled={nothing} className="btn btn-primary mt-3 w-full">
+            Pick for me
+          </button>
+          {nothing && <button type="button" onClick={reset} className="btn btn-outline mt-3 w-full">Clear the pad</button>}
+        </Slip>
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {status !== 'success' && (
+            <button type="button" onClick={request} disabled={status === 'loading'} className="btn btn-outline">
+              <LocateFixed size={20} strokeWidth={1.5} aria-hidden="true" />
+              {status === 'loading' ? 'Finding you…' : 'Use my location'}
+            </button>
+          )}
+          <p className="basis-48 flex-1 text-sm text-text-muted">
+            {status === 'success'
+              ? 'Distances are measured from where you are.'
+              : status === 'error'
+                ? "Couldn't get your location. Allow it in your browser, or carry on: distances count from central Jakarta."
+                : 'Until then, distances count from central Jakarta.'}
           </p>
-        </motion.div>
-      </div>
+        </div>
+      </section>
 
-      {/* Filters */}
-      <div className="px-6 space-y-6">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <h3 className="text-sm font-semibold text-text-muted mb-3">Mood</h3>
-          <MoodFilter moods={MOODS} selected={mood} onSelect={setMood} />
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5 }}
-        >
-          <h3 className="text-sm font-semibold text-text-muted mb-3">Budget</h3>
-          <BudgetFilter budgets={BUDGETS} selected={budget} onSelect={setBudget} />
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.6 }}
-        >
-          <h3 className="text-sm font-semibold text-text-muted mb-3">Distance</h3>
-          <DistanceFilter distances={DISTANCES} selected={distanceKm} onSelect={setDistance} />
-        </motion.div>
-      </div>
-
-      {/* Trending Restaurants */}
-      <div className="px-6 mt-8">
-        <h3 className="text-sm font-semibold text-text-muted mb-3">Near you</h3>
-        {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-              className="text-4xl"
-            >
-              <Utensils size={32} strokeWidth={1.5} aria-hidden="true" />
-            </motion.div>
-          </div>
-        ) : restaurants.length === 0 ? (
-          <EmptyState
-            icon={Search}
-            title="No restaurants found"
-            description="Try adjusting your filters or expanding your distance range."
-          />
-        ) : (
-          <div className="space-y-3">
-            {restaurants.slice(0, 5).map((r, i) => (
-              <motion.div
-                key={r.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * i }}
-                className="bg-surface rounded-xl p-4 shadow-sm flex items-center gap-4"
-              >
-                <div className="w-14 h-14 rounded-lg bg-primary-subtle flex items-center justify-center text-2xl">
-                  <Utensils size={32} strokeWidth={1.5} aria-hidden="true" />
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-semibold text-text">{r.name}</h4>
-                  <p className="text-sm text-text-muted">{r.cuisine} • <PriceTier level={r.priceRange} /></p>
-                  {r.distanceKm !== undefined && (
-                    <p className="text-xs text-primary-active font-medium">{r.distanceKm} km away</p>
-                  )}
-                </div>
-                <div className="flex items-center gap-1 bg-primary-subtle px-2 py-1 rounded-full">
-                  <span className="text-primary-active text-sm">⭐</span>
-                  <span className="font-semibold text-primary-active text-sm">{r.rating}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* CTA */}
-      <div className="px-6 mt-10">
-        <motion.button
-         
-          whileTap={{ scale: 0.98 }}
-          onClick={handleSpin}
-          className="w-full bg-primary text-text font-semibold text-lg py-4 rounded-full shadow-md transition-shadow duration-fast"
-        >
-          Spin for me
-        </motion.button>
-      </div>
+      <section aria-labelledby="places">
+        <h2 id="places" className="text-xl font-semibold text-text">{coords || distanceKm ? 'Closest first' : 'Best rated'}</h2>
+        <div className="mt-4">
+          {loading ? (
+            <Skeleton label="Loading restaurants" rows={5} />
+          ) : failed ? (
+            <Notice alert title="Couldn't load restaurants" text="Check your connection, then try again.">
+              <button type="button" onClick={() => setAttempt(attempt + 1)} className="btn btn-primary">Try again</button>
+            </Notice>
+          ) : nothing ? (
+            <p className="text-text-muted">Loosen one line on the pad and places show up here.</p>
+          ) : (
+            <ul className="panel divide-y divide-border overflow-hidden">
+              {restaurants.slice(0, 6).map((r) => (
+                <li key={r.id}>
+                  <RestaurantRow
+                    to={`/restaurants/${r.id}`}
+                    name={r.name}
+                    detail={[capital(r.cuisine), priceLabel(r.priceRange), r.distanceKm !== undefined && `${r.distanceKm} km`].filter(Boolean).join(', ')}
+                    photoUrl={r.imageUrl}
+                    aside={<Rating value={r.rating} />}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link to="/search" className="btn btn-outline">Search all places</Link>
+          <Link to="/dont-make-me-choose" className="btn btn-outline">Ask me 3 questions</Link>
+        </div>
+      </section>
     </div>
   )
 }

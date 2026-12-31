@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
+import { Slip } from '../components/Slip'
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-5xl font-semibold">404</h1>
-      <p className="text-text-muted">This page does not exist.</p>
-      <Link to="/" className="underline">Back to home</Link>
-    </main>
+    <Slip className="mx-auto mt-6 max-w-md">
+      <h1 className="text-3xl font-semibold text-text">Not on the menu</h1>
+      <p className="mt-2 text-text-muted">This page doesn't exist. The address may be mistyped, or the page has moved.</p>
+      <Link to="/" className="btn btn-primary mt-6">Back to the pad</Link>
+    </Slip>
   )
 }

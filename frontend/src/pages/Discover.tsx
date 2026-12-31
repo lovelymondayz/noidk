@@ -1,16 +1,19 @@
-import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Notice, Skeleton } from '../components/Notice'
+import { Photo } from '../components/Photo'
+import { Rating } from '../components/Rating'
+import { shortDate } from '../lib/format'
 import { getApi } from '../services/api'
-import { Search } from 'lucide-react'
-import { EmptyState } from '../components/ui/EmptyState'
 
 interface Post {
   id: string
   content: string
-  rating: number
+  rating: number | null
   createdAt: string
-  favoriteMenu: string
-  images: string[]
+  favoriteMenu: string | null
+  tips?: string | null
+  images: string[] | null
   restaurant: {
     id: string
     name: string
@@ -20,82 +23,65 @@ interface Post {
 export function Discover() {
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const res = await getApi().get<{ data: { posts: Post[] } }>('/posts?limit=20')
-        setPosts(res.data.posts || [])
-      } catch (err) {
-        console.error('Failed to fetch posts:', err)
-      } finally {
-        setLoading(false)
-      }
+  const fetchPosts = async () => {
+    setLoading(true)
+    try {
+      const res = await getApi().get<{ data: { posts: Post[] | null } }>('/posts?limit=20')
+      setPosts(res.data.posts || [])
+      setFailed(false)
+    } catch {
+      setFailed(true)
+    } finally {
+      setLoading(false)
     }
-    fetchPosts()
-  }, [])
+  }
+
+  useEffect(() => { fetchPosts() }, [])
 
   return (
-    <div className="min-h-screen bg-bg pb-24 px-6 pt-12">
-      <motion.h1
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-3xl font-semibold text-text mb-2"
-      >
-        Discover
-      </motion.h1>
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="text-text-muted mb-8"
-      >
-        Let's see what NoIDK finds for us.
-      </motion.p>
+    <>
+      <h1 className="text-3xl font-semibold text-text">What people ordered</h1>
+      <p className="mt-2 text-text-muted">Reviews, newest first. Open the restaurant to see its menu.</p>
+      <div className="mb-8 mt-4 flex flex-wrap gap-3">
+        <Link to="/search" className="btn btn-outline">Search places</Link>
+        <Link to="/post" className="btn btn-outline">Write a review</Link>
+      </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-            className="text-4xl"
-          >
-            <Search size={32} strokeWidth={1.5} aria-hidden="true" />
-          </motion.div>
-        </div>
+        <Skeleton label="Loading reviews" />
+      ) : failed ? (
+        <Notice alert title="Couldn't load reviews" text="Check your connection, then try again.">
+          <button type="button" onClick={fetchPosts} className="btn btn-primary">Try again</button>
+        </Notice>
       ) : posts.length === 0 ? (
-        <EmptyState
-          icon={Search}
-          title="Nothing to discover yet"
-          description="Be the first to share a food experience! Post about your latest meal and inspire others."
-          action={{ label: 'Create Post', onClick: () => window.location.href = '/post' }}
-        />
+        <Notice title="No reviews yet" text="Ate somewhere good? Say what you ordered.">
+          <Link to="/post" className="btn btn-primary">Write a review</Link>
+        </Notice>
       ) : (
-        <div className="space-y-4">
-          {posts.map((post, i) => (
-            <motion.div
-              key={post.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 * i }}
-              className="bg-surface rounded-xl p-5 shadow-sm"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm font-semibold text-text">{post.restaurant.name}</span>
-                <span className="text-xs text-text-subtle">• {new Date(post.createdAt).toLocaleDateString()}</span>
-              </div>
-              <p className="text-text text-sm mb-2">{post.content}</p>
-              <div className="flex items-center gap-2">
-                <span className="text-primary-active">⭐</span>
-                <span className="font-semibold text-primary-active text-sm">{post.rating}</span>
-                {post.favoriteMenu && (
-                  <span className="text-xs text-text-muted">• {post.favoriteMenu}</span>
-                )}
-              </div>
-            </motion.div>
+        <ul className="grid gap-x-12 md:grid-cols-2">
+          {posts.map((post) => (
+            <li key={post.id} className="border-t border-border py-6">
+              <article className="flex gap-4">
+                <Photo url={post.images?.[0]} width={240} className="h-24 w-24 shrink-0 rounded-md" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="min-w-0 text-lg font-semibold leading-6">
+                      <Link to={`/restaurants/${post.restaurant.id}`} className="-my-2.5 block break-words py-2.5 text-primary hover:underline">{post.restaurant.name}</Link>
+                    </h2>
+                    {post.rating ? <Rating value={post.rating} /> : null}
+                  </div>
+                  <p className="mt-1 break-words text-text">{post.content}</p>
+                  {post.favoriteMenu && <p className="mt-2 break-words text-sm text-text-muted">Ordered: {post.favoriteMenu}</p>}
+                  {post.tips && <p className="break-words text-sm text-text-muted">Tip: {post.tips}</p>}
+                  <p className="mt-2 text-xs text-text-muted">{shortDate(post.createdAt)}</p>
+                </div>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </>
   )
 }

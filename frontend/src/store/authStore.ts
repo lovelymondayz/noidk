@@ -41,3 +41,6 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 )
+
+/** Older sessions can be marked signed in without a user, so check both. */
+export const useSignedIn = () => useAuthStore((s) => s.isAuthenticated && !!s.user)

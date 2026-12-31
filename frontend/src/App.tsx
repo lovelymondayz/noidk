@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { BottomNav } from './components/layout/BottomNav'
+import { SiteNav } from './components/layout/SiteNav'
 import { Home } from './pages/Home'
 import { Spin } from './pages/Spin'
 import { Discover } from './pages/Discover'
@@ -17,7 +17,12 @@ import NotFound from './pages/NotFound'
 function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-orange-50">
+      <a href="#main" className="skip btn btn-primary sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50">
+        Skip to content
+      </a>
+      <SiteNav />
+      {/* The bottom bar covers the page on phones, so leave room for it. */}
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 pb-24 pt-4 focus:outline-none focus-visible:ring-0 md:px-8 md:pb-12 md:pt-8">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/spin" element={<Spin />} />
@@ -33,8 +38,7 @@ function App() {
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <BottomNav />
-      </div>
+      </main>
     </BrowserRouter>
   )
 }
