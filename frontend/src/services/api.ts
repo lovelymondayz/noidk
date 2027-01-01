@@ -3,10 +3,12 @@ const API_URL = '/api'
 class ApiClient {
   private baseUrl: string
   private getToken: () => string | null
+  private onSessionEnd: () => void
 
-  constructor(baseUrl: string, getToken: () => string | null) {
+  constructor(baseUrl: string, getToken: () => string | null, onSessionEnd: () => void) {
     this.baseUrl = baseUrl
     this.getToken = getToken
+    this.onSessionEnd = onSessionEnd
   }
 
   private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -26,6 +28,8 @@ class ApiClient {
     })
 
     if (!response.ok) {
+      // Expired or old token. A wrong password on the login form is also a 401, but not this.
+      if (response.status === 401 && token && !path.startsWith('/auth/')) this.onSessionEnd()
       const error = await response.json().catch(() => ({}))
       throw new Error(error?.error?.message || `HTTP ${response.status}`)
     }
@@ -58,8 +62,8 @@ class ApiClient {
 
 let apiClient: ApiClient | null = null
 
-export function initializeApi(getToken: () => string | null) {
-  apiClient = new ApiClient(API_URL, getToken)
+export function initializeApi(getToken: () => string | null, onSessionEnd: () => void) {
+  apiClient = new ApiClient(API_URL, getToken, onSessionEnd)
   return apiClient
 }
 

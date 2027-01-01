@@ -13,9 +13,8 @@ interface AuthState {
     monthlyXp: number
   } | null
   accessToken: string | null
-  refreshToken: string | null
   isAuthenticated: boolean
-  setAuth: (user: AuthState['user'], accessToken: string, refreshToken: string | null) => void
+  setAuth: (user: AuthState['user'], accessToken: string) => void
   logout: () => void
   updateUser: (user: Partial<AuthState['user']>) => void
 }
@@ -25,12 +24,11 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       accessToken: null,
-      refreshToken: null,
       isAuthenticated: false,
-      setAuth: (user, accessToken, refreshToken) =>
-        set({ user, accessToken, refreshToken, isAuthenticated: true }),
+      setAuth: (user, accessToken) =>
+        set({ user, accessToken, isAuthenticated: true }),
       logout: () =>
-        set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false }),
+        set({ user: null, accessToken: null, isAuthenticated: false }),
       updateUser: (userData) =>
         set((state) => ({
           user: state.user ? { ...state.user, ...userData } : null,

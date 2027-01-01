@@ -20,7 +20,7 @@ export function Register() {
 
     try {
       const res = await authService.register(username, email, password)
-      setAuth(res.user, res.accessToken, res.refreshToken ?? null)
+      setAuth(res.user, res.accessToken)
       navigate('/')
     } catch (err) {
       setError(err instanceof Error && err.message === 'Email already registered'
