@@ -3,9 +3,12 @@ package utils
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"time"
 
 	"github.com/golang-jwt/jwt"
+	"github.com/google/uuid"
 )
 
 func GenerateRandomSecret(length int) string {
@@ -16,23 +19,34 @@ func GenerateRandomSecret(length int) string {
 	return hex.EncodeToString(b)
 }
 
-func GenerateJWT(userID, username, secret string, expiryMinutes int) (string, error) {
+func GenerateJWT(userID, username, secret string, ttl time.Duration) (string, error) {
 	claims := jwt.MapClaims{
 		"user_id":  userID,
 		"username": username,
-		"exp":      expiryMinutes * 60,
+		"exp":      time.Now().Add(ttl).Unix(),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString([]byte(secret))
 }
 
-func ParseJWT(tokenString, secret string) (*jwt.Token, error) {
-	return jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+// ParseJWT returns the user id of a token that is signed with secret and not expired.
+func ParseJWT(tokenString, secret string) (uuid.UUID, error) {
+	claims := jwt.MapClaims{}
+	_, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}
 		return []byte(secret), nil
 	})
+	if err != nil {
+		return uuid.Nil, err
+	}
+	// The library accepts a token without exp.
+	if !claims.VerifyExpiresAt(time.Now().Unix(), true) {
+		return uuid.Nil, errors.New("token has no valid expiry")
+	}
+	userID, _ := claims["user_id"].(string)
+	return uuid.Parse(userID)
 }
 
 func FormatID(id [16]byte) string {

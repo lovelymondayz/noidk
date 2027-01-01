@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/lovelymondayz/noidk/backend/utils"
 )
 
 func CORS(corsOrigin string) gin.HandlerFunc {
@@ -23,7 +24,8 @@ func CORS(corsOrigin string) gin.HandlerFunc {
 	}
 }
 
-func AuthRequired() gin.HandlerFunc {
+// AuthRequired lets a request through with a valid token and stores its user id as "userID".
+func AuthRequired(secret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
@@ -41,9 +43,15 @@ func AuthRequired() gin.HandlerFunc {
 			return
 		}
 
-		// TODO: Validate JWT and extract user ID
-		// For now, just pass the token through
-		c.Set("token", parts[1])
+		userID, err := utils.ParseJWT(parts[1], secret)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+				"error": gin.H{"code": "UNAUTHORIZED", "message": "Your session has ended. Sign in again."},
+			})
+			return
+		}
+
+		c.Set("userID", userID)
 		c.Next()
 	}
 }

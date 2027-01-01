@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/lovelymondayz/noidk/backend/repository"
 )
 
@@ -62,14 +61,17 @@ func (h *RestaurantHandler) List(c *gin.Context) {
 }
 
 func (h *RestaurantHandler) Get(c *gin.Context) {
-	id := c.Param("id")
-	restaurant, err := h.repo.GetByID(c.Request.Context(), parseUUID(id))
+	id, ok := parseID(c, "id", c.Param("id"))
+	if !ok {
+		return
+	}
+	restaurant, err := h.repo.GetByID(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": gin.H{"code": "NOT_FOUND", "message": err.Error()}})
 		return
 	}
 
-	menuItems, err := h.repo.GetMenuItems(c.Request.Context(), parseUUID(id))
+	menuItems, err := h.repo.GetMenuItems(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": err.Error()}})
 		return
@@ -157,19 +159,15 @@ func (h *RestaurantHandler) MarkVisited(c *gin.Context) {
 		return
 	}
 
-	// TODO: Get userID from JWT
-	userID := uuid.MustParse("00000000-0000-0000-0000-000000000001")
-	restaurantID := uuid.MustParse(c.Param("id"))
+	restaurantID, ok := parseID(c, "id", c.Param("id"))
+	if !ok {
+		return
+	}
 
-	if err := h.repo.MarkVisited(c.Request.Context(), userID, restaurantID, req.Rating, req.WouldReturn); err != nil {
+	if err := h.repo.MarkVisited(c.Request.Context(), currentUser(c), restaurantID, req.Rating, req.WouldReturn); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": err.Error()}})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"status": "ok"}})
-}
-
-func parseUUID(id string) uuid.UUID {
-	// In production, handle parse errors
-	return uuid.MustParse(id)
 }

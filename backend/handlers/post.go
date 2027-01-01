@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/lovelymondayz/noidk/backend/repository"
 )
 
@@ -22,10 +21,18 @@ func (h *PostHandler) List(c *gin.Context) {
 	filters := map[string]interface{}{}
 
 	if userID := c.Query("userId"); userID != "" {
-		filters["userID"] = uuid.MustParse(userID)
+		id, ok := parseID(c, "userId", userID)
+		if !ok {
+			return
+		}
+		filters["userID"] = id
 	}
 	if restaurantID := c.Query("restaurantId"); restaurantID != "" {
-		filters["restaurantID"] = uuid.MustParse(restaurantID)
+		id, ok := parseID(c, "restaurantId", restaurantID)
+		if !ok {
+			return
+		}
+		filters["restaurantID"] = id
 	}
 
 	posts, err := h.repo.List(c.Request.Context(), filters)
@@ -59,11 +66,12 @@ func (h *PostHandler) Create(c *gin.Context) {
 		return
 	}
 
-	// TODO: Get userID from JWT
-	userID := uuid.MustParse("00000000-0000-0000-0000-000000000001")
-	restaurantID := uuid.MustParse(req.RestaurantID)
+	restaurantID, ok := parseID(c, "restaurantId", req.RestaurantID)
+	if !ok {
+		return
+	}
 
-	id, err := h.repo.Create(c.Request.Context(), userID, restaurantID, req.Content, req.Rating, req.WouldReturn, req.FavoriteMenu, req.Tips, req.Images, req.Tags)
+	id, err := h.repo.Create(c.Request.Context(), currentUser(c), restaurantID, req.Content, req.Rating, req.WouldReturn, req.FavoriteMenu, req.Tips, req.Images, req.Tags)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": err.Error()}})
 		return
@@ -78,11 +86,12 @@ func (h *PostHandler) Create(c *gin.Context) {
 }
 
 func (h *PostHandler) Like(c *gin.Context) {
-	// TODO: Get userID from JWT
-	userID := uuid.MustParse("00000000-0000-0000-0000-000000000001")
-	postID := uuid.MustParse(c.Param("id"))
+	postID, ok := parseID(c, "id", c.Param("id"))
+	if !ok {
+		return
+	}
 
-	if err := h.repo.Like(c.Request.Context(), userID, postID); err != nil {
+	if err := h.repo.Like(c.Request.Context(), currentUser(c), postID); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": err.Error()}})
 		return
 	}
@@ -91,6 +100,5 @@ func (h *PostHandler) Like(c *gin.Context) {
 }
 
 func (h *PostHandler) Comment(c *gin.Context) {
-	// TODO: Implement comments
-	c.JSON(http.StatusCreated, gin.H{"data": gin.H{"id": "new-comment-id"}})
+	c.JSON(http.StatusNotImplemented, gin.H{"error": gin.H{"code": "NOT_IMPLEMENTED", "message": "Comments are not available yet"}})
 }

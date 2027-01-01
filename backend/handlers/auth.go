@@ -3,6 +3,7 @@ package handlers
 import (
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -12,18 +13,16 @@ import (
 )
 
 type AuthHandler struct {
-	jwtSecret     string
-	jwtExpiry     int
-	refreshExpiry int
-	userRepo      *repository.UserRepository
+	jwtSecret string
+	tokenTTL  time.Duration
+	userRepo  *repository.UserRepository
 }
 
-func NewAuthHandler(jwtSecret string, jwtExpiry, refreshExpiry int) *AuthHandler {
+func NewAuthHandler(jwtSecret string, tokenTTL time.Duration) *AuthHandler {
 	return &AuthHandler{
-		jwtSecret:     jwtSecret,
-		jwtExpiry:     jwtExpiry,
-		refreshExpiry: refreshExpiry,
-		userRepo:      repository.NewUserRepository(),
+		jwtSecret: jwtSecret,
+		tokenTTL:  tokenTTL,
+		userRepo:  repository.NewUserRepository(),
 	}
 }
 
@@ -55,7 +54,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	token, err := utils.GenerateJWT(userID.String(), req.Username, h.jwtSecret, h.jwtExpiry)
+	token, err := utils.GenerateJWT(userID.String(), req.Username, h.jwtSecret, h.tokenTTL)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": "Failed to generate token"}})
 		return
@@ -102,7 +101,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	userID := user["id"].(uuid.UUID)
 	username := user["username"].(string)
-	token, err := utils.GenerateJWT(userID.String(), username, h.jwtSecret, h.jwtExpiry)
+	token, err := utils.GenerateJWT(userID.String(), username, h.jwtSecret, h.tokenTTL)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": "Failed to generate token"}})
 		return
@@ -116,25 +115,6 @@ func (h *AuthHandler) Login(c *gin.Context) {
 				"email":    req.Email,
 				"level":    user["level"],
 			},
-			"accessToken": token,
-		},
-	})
-}
-
-func (h *AuthHandler) Refresh(c *gin.Context) {
-	var req struct {
-		RefreshToken string `json:"refreshToken"`
-	}
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": gin.H{"code": "VALIDATION_ERROR", "message": err.Error()}})
-		return
-	}
-
-	token, _ := utils.GenerateJWT("mock-id", "user", h.jwtSecret, h.jwtExpiry)
-
-	c.JSON(http.StatusOK, gin.H{
-		"data": gin.H{
 			"accessToken": token,
 		},
 	})

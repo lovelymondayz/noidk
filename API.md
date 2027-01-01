@@ -7,18 +7,21 @@ see the handler named in each row for the authoritative contract.
 ## Authentication
 Authenticated endpoints require `Authorization: Bearer <token>`.
 
+A token lasts 7 days. Without a valid one these endpoints answer `401` with code `UNAUTHORIZED`; sign in again.
+Visits, posts, likes and the location are always stored for the user in the token.
+`GET /api/users/:id` is public and does not contain the email. An id that is not a UUID gives `400`.
+
 ## Endpoints
 
 | Method | Path | Auth | Rate limit | Handler |
 |---|---|---|---|---|
 | POST | `/api/auth/login` | no | 5/min | `authHandler.Login` |
 | POST | `/api/auth/logout` | no | 100/min anon, 1000/min authed | `authHandler.Logout` |
-| POST | `/api/auth/refresh` | no | 100/min anon, 1000/min authed | `authHandler.Refresh` |
 | POST | `/api/auth/register` | no | 5/min | `authHandler.Register` |
 | GET | `/api/health` | no | 100/min anon, 1000/min authed | `func` |
 | GET | `/api/posts` | no | 100/min anon, 1000/min authed | `postHandler.List` |
 | POST | `/api/posts` | yes | 100/min anon, 1000/min authed | `postHandler.Create` |
-| POST | `/api/posts/:id/comment` | yes | 100/min anon, 1000/min authed | `postHandler.Comment` |
+| POST | `/api/posts/:id/comment` | yes | 100/min anon, 1000/min authed | `postHandler.Comment` (501, not built yet) |
 | POST | `/api/posts/:id/like` | yes | 100/min anon, 1000/min authed | `postHandler.Like` |
 | GET | `/api/restaurants` | no | 100/min anon, 1000/min authed | `restaurantHandler.List` |
 | POST | `/api/restaurants` | yes | 100/min anon, 1000/min authed | `restaurantHandler.Create` |
@@ -31,7 +34,7 @@ Authenticated endpoints require `Authorization: Bearer <token>`.
 | GET | `/api/users/:id` | no | 100/min anon, 1000/min authed | `userHandler.GetProfile` |
 | GET | `/api/users/:id/journey` | no | 100/min anon, 1000/min authed | `userHandler.GetFoodJourney` |
 | GET | `/api/users/:id/visits` | no | 100/min anon, 1000/min authed | `userHandler.GetVisits` |
-| POST | `/api/users/location` | no | 100/min anon, 1000/min authed | `userHandler.UpdateLocation` |
+| POST | `/api/users/location` | yes | 100/min anon, 1000/min authed | `userHandler.UpdateLocation` |
 
 ## Errors
 Errors are JSON. The target shape (constitution 2.2) is:

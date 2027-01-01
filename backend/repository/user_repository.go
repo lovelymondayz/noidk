@@ -64,14 +64,15 @@ func (r *UserRepository) GetByEmail(ctx context.Context, email string) (map[stri
 	}, nil
 }
 
+// GetByID returns the public profile: no email, because anybody can ask for it.
 func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (map[string]interface{}, error) {
-	var username, email string
+	var username string
 	var level, lifetimeXp, monthlyXp int
 	var avatarURL, bio *string
 
 	err := db.Pool.QueryRow(ctx, `
-		SELECT username, email, level, lifetime_xp, monthly_xp, avatar_url, bio FROM users WHERE id = $1
-	`, id).Scan(&username, &email, &level, &lifetimeXp, &monthlyXp, &avatarURL, &bio)
+		SELECT username, level, lifetime_xp, monthly_xp, avatar_url, bio FROM users WHERE id = $1
+	`, id).Scan(&username, &level, &lifetimeXp, &monthlyXp, &avatarURL, &bio)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrUserNotFound
@@ -82,7 +83,6 @@ func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (map[string]
 	return map[string]interface{}{
 		"id":         id,
 		"username":   username,
-		"email":      email,
 		"level":      level,
 		"lifetimeXp": lifetimeXp,
 		"monthlyXp":  monthlyXp,

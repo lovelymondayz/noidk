@@ -61,9 +61,10 @@ docker compose up -d --build
 | APP_ENV | development | Environment mode |
 | APP_PORT | 8085 | Backend port |
 | DATABASE_URL | postgres://... | DB connection |
-| JWT_SECRET | - | JWT signing key |
-| JWT_EXPIRY | 15 | Token expiry (minutes) |
-| REFRESH_EXPIRY | 7 | Refresh token expiry (days) |
+| JWT_SECRET | - | JWT signing key, required |
+
+A login lasts 7 days (`TokenTTL` in `backend/config/config.go`). There is no refresh token, so this is longer
+than the 15 minutes in the constitution.
 
 ## Development
 

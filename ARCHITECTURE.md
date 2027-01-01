@@ -315,7 +315,6 @@ CREATE INDEX idx_menu_items_fts ON menu_items USING GIN (
 |--------|------|-------------|
 | POST | `/api/auth/register` | Create account |
 | POST | `/api/auth/login` | Login, returns JWT |
-| POST | `/api/auth/refresh` | Refresh access token |
 | POST | `/api/auth/logout` | Invalidate token |
 
 ### Users
@@ -540,7 +539,7 @@ func ScoreRestaurant(r Restaurant, input RecommendationInput, history UserHistor
      │                               │  verify(password, hash)       │
      │                               │  generate JWT                 │
      │                               │                               │
-     │  200 {access_token, refresh}  │                               │
+     │  200 {user, accessToken}      │                               │
      │<──────────────────────────────│                               │
      │                               │                               │
      │  GET /api/restaurants         │                               │
@@ -611,7 +610,7 @@ type Claims struct {
 | Concern | Mitigation |
 |---------|------------|
 | Password storage | bcrypt with cost 12 |
-| JWT security | Short-lived access tokens, httpOnly refresh cookies |
+| JWT security | HS256, valid for 7 days, no refresh token; signature and expiry checked on every write |
 | SQL injection | Parameterized queries via pgx |
 | XSS | React auto-escapes, CSP headers |
 | CSRF | SameSite cookies, CORS whitelist |

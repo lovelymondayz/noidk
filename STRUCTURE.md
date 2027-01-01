@@ -231,8 +231,6 @@ All API responses follow a consistent envelope:
 | `APP_PORT` | Backend port | `8085` |
 | `DATABASE_URL` | PostgreSQL connection string | required |
 | `JWT_SECRET` | JWT signing secret | required |
-| `JWT_EXPIRY` | Access token expiry (minutes) | `15` |
-| `REFRESH_EXPIRY` | Refresh token expiry (days) | `7` |
 | `CORS_ORIGIN` | Allowed CORS origin | `http://localhost:3005` |
 | `UPLOAD_DIR` | Image upload directory | `./uploads` |
 | `MAPS_PROVIDER` | Maps provider (osm, google) | `osm` |

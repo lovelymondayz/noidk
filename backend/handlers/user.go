@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/lovelymondayz/noidk/backend/repository"
 )
 
@@ -19,15 +18,18 @@ func NewUserHandler() *UserHandler {
 }
 
 func (h *UserHandler) GetProfile(c *gin.Context) {
-	userID := c.Param("id")
-	profile, err := h.repo.GetByID(c.Request.Context(), uuid.MustParse(userID))
+	userID, ok := parseID(c, "id", c.Param("id"))
+	if !ok {
+		return
+	}
+	profile, err := h.repo.GetByID(c.Request.Context(), userID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": gin.H{"code": "NOT_FOUND", "message": err.Error()}})
 		return
 	}
 
-	visits, _ := h.repo.GetRecentVisits(c.Request.Context(), uuid.MustParse(userID), 10)
-	stats, _ := h.repo.GetStats(c.Request.Context(), uuid.MustParse(userID))
+	visits, _ := h.repo.GetRecentVisits(c.Request.Context(), userID, 10)
+	stats, _ := h.repo.GetStats(c.Request.Context(), userID)
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
@@ -49,12 +51,7 @@ func (h *UserHandler) UpdateLocation(c *gin.Context) {
 		return
 	}
 
-	userID := c.GetString("userID")
-	if userID == "" {
-		userID = "00000000-0000-0000-0000-000000000001"
-	}
-
-	if err := h.repo.UpdateLocation(c.Request.Context(), uuid.MustParse(userID), req.Latitude, req.Longitude); err != nil {
+	if err := h.repo.UpdateLocation(c.Request.Context(), currentUser(c), req.Latitude, req.Longitude); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": err.Error()}})
 		return
 	}
@@ -63,8 +60,11 @@ func (h *UserHandler) UpdateLocation(c *gin.Context) {
 }
 
 func (h *UserHandler) GetVisits(c *gin.Context) {
-	userID := c.Param("id")
-	visits, err := h.repo.GetRecentVisits(c.Request.Context(), uuid.MustParse(userID), 20)
+	userID, ok := parseID(c, "id", c.Param("id"))
+	if !ok {
+		return
+	}
+	visits, err := h.repo.GetRecentVisits(c.Request.Context(), userID, 20)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": err.Error()}})
 		return
@@ -74,8 +74,11 @@ func (h *UserHandler) GetVisits(c *gin.Context) {
 }
 
 func (h *UserHandler) GetFoodJourney(c *gin.Context) {
-	userID := c.Param("id")
-	journey, err := h.repo.GetFoodJourney(c.Request.Context(), uuid.MustParse(userID))
+	userID, ok := parseID(c, "id", c.Param("id"))
+	if !ok {
+		return
+	}
+	journey, err := h.repo.GetFoodJourney(c.Request.Context(), userID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "INTERNAL_ERROR", "message": err.Error()}})
 		return
