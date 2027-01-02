@@ -30,11 +30,17 @@ services:
   backend:
     build: ./backend
     container_name: noidk-backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
     env_file:
       - .env
     ports:
-      - "8085:8085"
+      - "127.0.0.1:8085:8085"
     environment:
       APP_ENV: development
       APP_PORT: 8085
@@ -57,6 +63,12 @@ services:
   frontend:
     build: ./frontend
     container_name: noidk-frontend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3005/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
     env_file:
       - .env
